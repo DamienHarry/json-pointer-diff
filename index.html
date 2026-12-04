@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>JSON Pointer Diff</title>
+  <style>
+    :root { --ink:#19292d; --muted:#506064; --line:#c7d1cd; --paper:#fafbf7; --accent:#245877; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.55 "Inter",system-ui,sans-serif; }
+    main { width:min(100% - 2rem,920px); margin:2.7rem auto 5rem; }
+    header { border-top:5px solid var(--accent); border-bottom:1px solid var(--line); padding:1.8rem 0 1.6rem; margin-bottom:1.5rem; }
+    h1 { font-family:Georgia,"Times New Roman",serif; font-weight:500; font-size:clamp(2.5rem,7vw,4.6rem); line-height:1.04; letter-spacing:-.045em; margin:.2rem 0 .65rem; }
+    h2 { font-size:1.18rem; margin:.3rem 0 .8rem; }
+    p { margin:.45rem 0; }
+    header p,small,.hint { color:var(--muted); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:1rem; }
+    section { border:1px solid var(--line); border-radius:.55rem; background:white; padding:clamp(.9rem,3vw,1.5rem); margin:1rem 0; }
+    label { display:block; font-weight:600; margin:.55rem 0; }
+    input,select,textarea { display:block; width:100%; border:1px solid #909d9a; border-radius:.3rem; background:white; color:var(--ink); font:inherit; padding:.55rem .65rem; margin-top:.25rem; }
+    textarea,pre,code { font: .93rem/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; }
+    textarea { min-height:9rem; resize:vertical; }
+    pre { margin:0; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; }
+    :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+    .actions { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; margin:.9rem 0 .3rem; }
+    button { background:white; color:var(--ink); border:1px solid #899793; border-radius:.35rem; padding:.55rem .9rem; font:600 .94rem/1.3 inherit; font-family:inherit; font-weight:600; cursor:pointer; }
+    button.primary { background:var(--accent); color:white; border-color:var(--accent); }
+    button:disabled { opacity:.5; cursor:default; }
+    #status { min-height:1.5rem; color:var(--accent); margin:.7rem 0; font-weight:600; }
+    #status.error { color:#992f2d; }
+    .scroll { overflow:auto; }
+    table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+    td,th { border-bottom:1px solid var(--line); padding:.5rem; text-align:left; vertical-align:top; }
+    footer { border-top:1px solid var(--line); padding-top:.8rem; color:var(--muted); font-size:.9rem; }
+    a { color:var(--accent); }
+    
+  </style>
+</head>
+<body>
+<main>
+<header><h1>JSON Pointer Diff</h1><p>Compare JSON documents by value and export a change list with a JSON Pointer for every difference.</p><p lang="zh-CN">在浏览器本地对比两份 JSON，按路径定位新增、删除和修改的值。</p></header>
+<section><div class="grid"><label>Before · 原始 JSON<textarea id="before" spellcheck="false"></textarea></label><label>After · 新 JSON<textarea id="after" spellcheck="false"></textarea></label></div><div class="actions"><button id="compare" class="primary">Compare · 对比</button><button id="example">Load example · 示例</button><button id="export" disabled>Export changes · 导出</button></div></section>
+<section><h2>Changes · 差异</h2><p id="summary"></p><label>Filter paths · 筛选路径<input id="query" type="search" placeholder="/settings"></label><div class="scroll"><table><thead><tr><th>Change</th><th>JSON Pointer</th><th>Before</th><th>After</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<p id="status" role="status" aria-live="polite"></p>
+<footer>Runs locally in your browser · <a href="https://github.com/DamienHarry/json-pointer-diff">Source and usage</a> · MIT</footer>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+function statusMessage(message, error = false) {
+  $("status").textContent = message;
+  $("status").classList.toggle("error", error);
+}
+function downloadText(name, content, type = "text/plain;charset=utf-8") {
+  const url = URL.createObjectURL(new Blob([content], {type}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function parseDoc(text, label) {
+  try {
+    return JSON.parse(text, (key, value) => {
+      if (typeof value === "number" && (!Number.isFinite(value) || (Number.isInteger(value) && !Number.isSafeInteger(value))))
+        throw Error("Use quoted strings for numbers beyond the JavaScript safe integer range.");
+      return value;
+    });
+  } catch (e) { throw Error(label + ": " + e.message); }
+}
+function changes(before, after) {
+  const found = [];
+  const kind = v => v === null ? "null" : Array.isArray(v) ? "array" : typeof v;
+  function visit(a, b, path) {
+    if (a === b) return;
+    const k = kind(a);
+    if (k !== kind(b) || (k !== "object" && k !== "array")) {
+      found.push({type:"changed",path,before:a,after:b}); return;
+    }
+    const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])];
+    keys.sort(k === "array" ? (x,y) => Number(x)-Number(y) : undefined);
+    for (const key of keys) {
+      const next = path + "/" + key.replace(/~/g,"~0").replace(/\//g,"~1");
+      if (!Object.hasOwn(a,key)) found.push({type:"added",path:next,after:b[key]});
+      else if (!Object.hasOwn(b,key)) found.push({type:"removed",path:next,before:a[key]});
+      else visit(a[key],b[key],next);
+    }
+  }
+  visit(before,after,"");
+  return found;
+}
+let result = null;
+function render() {
+  const rows = $("rows"); rows.replaceChildren();
+  if (!result) { $("summary").textContent=""; return; }
+  const filtered = result.filter(x => x.path.includes($("query").value));
+  $("summary").textContent = result.length ? filtered.length + " of " + result.length + " changes match. Showing up to 300." : "Documents are equal by value.";
+  for (const item of filtered.slice(0,300)) {
+    const row=rows.insertRow();
+    for(const text of [item.type, item.path || "(root)", JSON.stringify(item.before), JSON.stringify(item.after)]) {
+      const cell=row.insertCell(); cell.textContent = text === undefined ? "—" : text;
+    }
+  }
+}
+function invalidate() { result=null; $("export").disabled=true; render(); statusMessage(""); }
+function compare() {
+  invalidate();
+  try {
+    result=changes(parseDoc($("before").value,"Before"),parseDoc($("after").value,"After"));
+    render(); $("export").disabled=false;
+  } catch(e) { statusMessage(e.message,true); }
+}
+function example() {
+  $("before").value=JSON.stringify({model:"demo",settings:{"a/b":1},tags:["draft"]},null,2);
+  $("after").value=JSON.stringify({model:"demo",settings:{"a/b":2,stream:true},tags:[]},null,2);
+  $("query").value=""; compare();
+}
+$("before").oninput=$("after").oninput=invalidate; $("query").oninput=render;
+$("compare").onclick=compare; $("example").onclick=example;
+$("export").onclick=()=>downloadText("json-changes.json",JSON.stringify(result,null,2),"application/json");
+example();
+</script>
+</body>
+</html>
