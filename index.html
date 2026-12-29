@@ -3,241 +3,1017 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>JSON Pointer Diff</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20viewBox%3D%220%200%2044%2044%22%20fill%3D%22none%22%20width%3D%2244%22%20height%3D%2244%22%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%2212%22%20fill%3D%22%23214ed8%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M9%2013h6c7%200%207%2018%2015%2018h5M9%2031h6c7%200%207-18%2015-18h5%22%20stroke%3D%22white%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22m29%208%205%205-5%205M29%2026l5%205-5%205%22%20stroke%3D%22white%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E">
   <style>
-    :root { --ink:#19292d; --muted:#506064; --line:#c7d1cd; --paper:#fafbf7; --accent:#245877; }
-    * { box-sizing:border-box; }
-    body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.55 "Inter",system-ui,sans-serif; }
-    main { width:min(100% - 2rem,1120px); margin:2.7rem auto 5rem; }
-    header { border-top:5px solid var(--accent); border-bottom:1px solid var(--line); padding:1.8rem 0 1.6rem; margin-bottom:1.5rem; }
-    h1 { font-family:Georgia,"Times New Roman",serif; font-weight:500; font-size:clamp(2.5rem,7vw,4.6rem); line-height:1.04; letter-spacing:-.045em; margin:.2rem 0 .65rem; }
-    h2 { font-size:1.18rem; margin:.3rem 0 .8rem; }
-    p { margin:.45rem 0; }
-    header p,small,.hint { color:var(--muted); }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:1rem; }
-    section { border:1px solid var(--line); border-radius:.55rem; background:white; padding:clamp(.9rem,3vw,1.5rem); margin:1rem 0; }
-    label { display:block; font-weight:600; margin:.55rem 0; }
-    input,select,textarea { display:block; width:100%; border:1px solid #909d9a; border-radius:.3rem; background:white; color:var(--ink); font:inherit; padding:.55rem .65rem; margin-top:.25rem; }
-    textarea,pre,code { font: .93rem/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; }
-    textarea { min-height:9rem; resize:vertical; }
-    pre { margin:0; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; }
-    :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
-    .actions { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; margin:.9rem 0 .3rem; }
-    button { background:white; color:var(--ink); border:1px solid #899793; border-radius:.35rem; padding:.55rem .9rem; font:600 .94rem/1.3 inherit; font-family:inherit; font-weight:600; cursor:pointer; }
-    button.primary { background:var(--accent); color:white; border-color:var(--accent); }
-    button:disabled { opacity:.5; cursor:default; }
-    #status { min-height:1.5rem; color:var(--accent); margin:.7rem 0; font-weight:600; }
-    #status.error { color:#992f2d; }
-    .scroll { overflow:auto; }
-    table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
-    td,th { border-bottom:1px solid var(--line); padding:.5rem; text-align:left; vertical-align:top; }
-    footer { border-top:1px solid var(--line); padding-top:.8rem; color:var(--muted); font-size:.9rem; }
-    a { color:var(--accent); }
-    .grid>div,.grid label { min-width:0; }
-    input[type=file] { font-size:.85rem; }
-    [hidden] { display:none!important; }
-    td { overflow-wrap:anywhere; white-space:pre-wrap; max-width:32ch; font:.88rem/1.5 ui-monospace,monospace; }
-    td:first-child { font-weight:bold; }
-    tr[data-kind=removed] td:first-child { color:#9e3535; }
-    tr[data-kind=added] td:first-child { color:#14604d; }
-    #pages { justify-content:space-between; }
-    #summary { font-weight:600; }
-    section { min-width:0; }
-    @media(max-width:600px){ main{margin-top:.5rem;}h1{font-size:2rem;}table{min-width:500px;} }
-  .scroll:focus-visible{outline:3px solid #2164ab;outline-offset:3px}
+:root {
+  --bg:#f1f4f9;--paper:#fff;--ink:#172337;--muted:#506078;--line:#d8e0ec;--edge:#8393ab;
+  --accent:#214ed8;--blue:#ecf2ff;--blue-border:#96aff8;--code:#f6f8fb;
+  --add:#006943;--addbg:#e6f8ee;--drop:#ad2c23;--dropbg:#fff0ec;
+  --edit:#874904;--editbg:#fff3dc;--track:#a7b5cd;--shadow:0 2px 5px #132b5507;
+  --mono:ui-monospace,"SFMono-Regular","Cascadia Code",Consolas,"Liberation Mono",monospace;
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --bg:#0b1220;--paper:#131e31;--code:#0e192a;--ink:#edf3ff;--muted:#bbc8df;
+    --line:#32435f;--edge:#788aa5;--accent:#a5c0ff;--blue:#223e70;--blue-border:#627faf;
+    --add:#7be7b5;--addbg:#0f3e35;--drop:#ffac9e;--dropbg:#4e2629;
+    --edit:#ffcd88;--editbg:#4d350f;--track:#637591;--shadow:none;color-scheme:dark;
+  }
+}
+*{box-sizing:border-box;min-width:0}
+body,h1,h2,h3,p{margin:0}
+body{
+  color:var(--ink);background:var(--bg);font:15px/1.52 system-ui,"Segoe UI",sans-serif;
+  -webkit-text-size-adjust:100%;overflow-wrap:anywhere
+}
+.wrap{width:min(1192px,100% - 56px);margin-inline:auto}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.line,.actions,.mast,.identity,.guard,.toggle{display:flex;align-items:center;gap:9px}
+.line,.mast{justify-content:space-between;flex-wrap:wrap}
+.actions,.identity{flex-wrap:wrap}
+.mast{padding:18px 0;gap:16px}.identity{gap:14px}
+h1{font-size:clamp(21px,2.6vw,28px);letter-spacing:-.045em;line-height:1.1}
+h2{font-size:19px;font-weight:670;letter-spacing:-.025em}
+h3{font-size:15px;font-weight:660}
+.tag,.scope{font-size:13px;color:var(--muted);font-weight:560}
+.tag{padding:4px 10px;background:var(--addbg);color:var(--add);border-radius:20px}
+.scope{font-family:var(--mono);max-width:min(65%,460px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+a,.bare{color:var(--accent)}
+input,textarea,button{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--edge);border-radius:8px;padding:8px 10px}
+textarea,input:not([type=checkbox]){display:block;width:100%}
+::placeholder{color:var(--muted);opacity:1}
+button{cursor:pointer;font-weight:610;font-size:14px;line-height:1.3;padding:9px 13px}
+button:not(:disabled):hover{border-color:var(--accent);background:var(--blue);color:var(--accent)}
+button:disabled{opacity:.56;cursor:default}
+button.bare{padding:6px 8px;border-color:transparent}
+button.soft{color:var(--accent);background:var(--blue);border-color:var(--blue-border)}
+button.primary{background:#214ed8;color:#fff;border-color:#214ed8}
+button.primary:not(:disabled):hover{background:#1639ae;color:#fff}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+.sr{position:absolute;margin:-1px;padding:0;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(100%);border:0}
+.layout{display:grid;grid-template-columns:minmax(325px,34fr) minmax(0,66fr);gap:20px;align-items:start;margin-block:24px}
+.work{display:grid;gap:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+.hint,footer,#commands,.guard,#status,#traced{font-size:13px}
+.hint,footer,.guard{color:var(--muted)}
+p.hint{margin-top:9px}
+.pair{display:grid;gap:15px;margin:15px 0 10px}
+.doc label,.pointers label{font-weight:600;font-size:14px}
+.doc button,.pages button,#all{font-size:13px;padding:6px 10px}
+.side{display:inline-grid;place-items:center;width:25px;height:25px;background:var(--blue);color:var(--accent);border-radius:6px;font:700 14px var(--mono);margin-right:4px}
+.side.b{color:var(--add);background:var(--addbg)}
+textarea{margin-top:9px;font:13px/1.58 var(--mono);padding:12px 10px;min-height:215px;resize:vertical;background:var(--code);tab-size:2}
+textarea.over{outline:3px dashed var(--accent);background:var(--blue)}
+.rules{margin-top:18px;border-top:1px solid var(--line);padding-top:18px}
+.toggle{padding:4px;background:var(--bg);border-radius:10px;gap:2px}
+.toggle button{background:none;border:1px solid transparent;flex:1;color:var(--muted);padding:7px 10px}
+.toggle button[aria-pressed=true]{background:var(--paper);color:var(--accent);border-color:var(--blue-border);box-shadow:var(--shadow)}
+.pointers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.pointers input{margin-top:6px;font:14px/1.4 var(--mono)}
+#compare{width:100%;margin-top:16px;padding:11px;font-size:15px}
+#status:empty,#traced:empty,#summary:empty{display:none}
+#status,#traced{margin-top:8px;color:var(--accent);font-weight:590}
+#status.error{color:var(--drop);background:var(--dropbg);border-radius:8px;padding:10px}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px}
+.stat{padding:11px 14px;border-radius:10px;background:var(--code);color:var(--muted);font-size:13px;font-weight:560}
+.stat:first-child{background:var(--ink);color:var(--paper)}
+.stat strong{display:block;font:630 clamp(22px,2.4vw,29px)/1.25 var(--mono)}
+.stat.moved{color:var(--accent);background:var(--blue)}
+.stat.added{color:var(--add);background:var(--addbg)}
+.stat.removed{color:var(--drop);background:var(--dropbg)}
+.stat.changed{color:var(--edit);background:var(--editbg)}
+#map{margin-top:17px;padding-top:13px;border-top:1px solid var(--line)}
+#links{margin:12px 0 8px}
+.board{display:grid;grid-template-columns:35% 30% 35%;align-items:start}
+.mapSide{display:grid;grid-auto-rows:37px;align-items:center}
+.board svg{display:block;width:100%;height:100%;overflow:visible}
+.wire{stroke:var(--track);fill:none;stroke-width:1.7;vector-effect:non-scaling-stroke}
+.wire.moved,.wire.selected{stroke:var(--accent);stroke-width:3}
+.wire.removed{stroke:var(--drop)}.wire.added{stroke:var(--add)}
+.wire.dim{opacity:.32}
+.item{display:flex;gap:9px;align-items:center;padding:6px 9px;height:31px;border-radius:7px;background:var(--code);
+  color:var(--ink);border-color:var(--line);text-align:left;font:600 13px var(--mono)}
+.item .coord{color:var(--muted);font-weight:500;flex-shrink:0}
+.item .id{overflow:hidden;text-overflow:ellipsis;white-space:pre;unicode-bidi:isolate}
+.item.moved{color:var(--accent);border-color:var(--blue-border);background:var(--blue)}
+.item.added{color:var(--add);background:var(--addbg);border-color:var(--add)}
+.item.removed{color:var(--drop);background:var(--dropbg);border-color:var(--drop)}
+.item[aria-pressed=true]{box-shadow:0 0 0 2px var(--accent);border-color:var(--paper)}
+.item .edits{margin-left:auto;font-size:12px;flex-shrink:0}
+#legend{gap:6px 18px;font-size:12px;font-weight:550}
+#legend span:before{content:"";display:inline-block;vertical-align:middle;width:15px;height:3px;background:currentColor;margin-right:5px;border-radius:3px}
+#legend .stay:before{background:var(--track)}
+.moved{color:var(--accent)}.added{color:var(--add)}.removed{color:var(--drop)}.changed{color:var(--edit)}
+#ledger{display:grid;gap:6px;margin:9px 0}
+#ledger .item{height:auto;min-height:34px;flex-wrap:wrap}
+.filters label{width:min(53%,280px)}
+#query,#lookup{font-size:14px}
+.scroll{overflow:auto;margin-top:10px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left}
+td,th{padding:9px 8px;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+td{font:13px/1.5 var(--mono);white-space:pre-wrap}
+td:first-child{font:620 13px/1.5 system-ui,sans-serif}
+th{font-size:12px;font-weight:650;color:var(--muted);background:var(--code)}
+th:first-child{width:17%}th:nth-child(2){width:37%}
+td small{display:block;font-size:12px;color:var(--muted)}
+td details{margin:0;border:0;padding:0}
+td details > summary{font:600 12px/1.5 var(--mono)}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;max-height:170px;overflow:auto}
+.pages{margin-top:12px;font-size:13px}
+details{margin:12px 0}
+summary{color:var(--accent);font-size:14px;font-weight:600;cursor:pointer}
+#sequence .toggle{max-width:240px;margin-top:10px}
+#commands{padding:11px 12px 11px 45px;background:var(--code);border-radius:9px;font-family:var(--mono)}
+#commands li{padding:3px 0;white-space:pre-wrap}
+.guard{cursor:pointer;align-items:flex-start;gap:8px;border-top:1px solid var(--line);padding-top:15px}
+.guard input{margin:2px 0 0;width:16px;height:16px;flex-shrink:0;accent-color:#214ed8}
+.downloads{margin-top:15px}
+footer{padding-bottom:30px}
+@media(max-width:1050px){
+  .wrap{width:calc(100% - 36px)}.card{padding:16px}.layout,.work{gap:14px}
+  textarea{min-height:180px}
+  .stat{padding:10px}.metrics{gap:6px}.item{padding-inline:6px;gap:6px}.tag{display:none}
+}
+@media(max-width:870px){
+  .layout{grid-template-columns:100%;margin-block:14px}
+  .pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .rules{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding-top:13px;margin-top:12px}
+  #compare{grid-area:1 / 2;margin:0;padding-inline:24px}
+  #key-form,#pos-info,#status{grid-column:1/-1}.pointers{margin-top:0}
+  .identity{gap:9px}.mast{gap:12px;padding:13px 0}.identity svg{width:35px;height:35px}
+}
+@media(max-width:610px){
+  .wrap{width:calc(100% - 24px)}.card{padding:14px;border-radius:13px}
+  h2{font-size:17px}button{font-size:13px;padding:8px 11px}
+  .mast nav{width:100%;gap:7px}.mast nav button{flex:auto;padding:8px}
+  .pair{gap:8px;margin-top:10px}
+  .doc .line{gap:4px}.doc label,.doc button{font-size:12px}.doc button{padding:5px}
+  .side{width:20px;height:20px;margin-right:1px;font-size:12px}
+  textarea{font-size:12px;padding:7px;min-height:104px}
+  .hint,.guard{font-size:12px}.rules{gap:7px}.toggle button{font-size:13px;padding:7px}
+  #compare{padding:10px 12px;font-size:14px}.pointers{gap:9px}.pointers input{font-size:14px}
+  .metrics{gap:4px;margin-top:11px}.stat{padding:8px 2px;font-size:11px;text-align:center}
+  .stat strong{font-size:clamp(17px,4.5vw,23px);letter-spacing:-.03em}
+  .board{grid-template-columns:38% 24% 38%}.item{font-size:12px;gap:4px}
+  .item .edits{display:none}
+  #legend{gap:6px 11px;font-size:11px}
+  #legend span:before{width:10px;margin-right:4px}
+  #map{margin-top:13px;padding-top:10px}
+  th,td{padding:7px 4px;font-size:12px}
+  th:first-child{width:22%}th:nth-child(2){width:36%}td:first-child{font-size:12px}
+  .downloads{display:grid;grid-template-columns:1fr 1fr}.downloads button{padding-inline:5px}
+}
+@media(max-width:379px){
+  .doc label span:nth-child(2){position:absolute;clip-path:inset(100%)}
+  .stat{font-size:10px}.stat strong{font-size:15px}
+  .scroll table{min-width:308px}.mast nav button{font-size:12px}
+}
+@media(forced-colors:active){
+  .wire{stroke:CanvasText}.wire.moved{stroke:Highlight;stroke-dasharray:5 2}
+  button[aria-pressed=true]{outline:2px solid Highlight}
+}
   </style>
 </head>
 <body>
-<main>
-<header><h1>JSON Pointer Diff</h1><p>Review changes by path. Download a JSON Patch to apply them or undo them.</p><p lang="zh-CN">本地比较两份 JSON，按路径查看变化，导出正向或逆向补丁。</p></header>
-<section><div class="grid"><div><label>Before · 原始 JSON<textarea id="before" autocomplete="off" spellcheck="false"></textarea></label><input type="file" accept=".json,application/json" id="pick-before" aria-label="Load before JSON"></div><div><label>After · 新 JSON<textarea id="after" autocomplete="off" spellcheck="false"></textarea></label><input type="file" accept=".json,application/json" id="pick-after" aria-label="Load after JSON"></div></div><div class="actions"><button id="compare" class="primary">Compare · 对比</button><button id="example">Load example · 示例</button><button id="swap">Swap · 交换</button><button id="clear">Clear · 清空</button></div></section>
-<p id="status" role="status" aria-live="polite"></p>
-<section><h2>Changes · 差异</h2><p id="summary" role="status"></p><label>Filter paths · 筛选路径<input id="query" type="search" placeholder="/settings"></label><div class="scroll" role="region" tabindex="0" aria-label="Changes table · 差异表"><table><thead><tr><th>Change</th><th>JSON Pointer</th><th>Before</th><th>After</th></tr></thead><tbody id="rows"></tbody></table></div>
-<div class="actions" id="pages" hidden><button id="prev">← Previous</button><span id="range"></span><button id="next">Next →</button></div>
-<div class="actions"><button id="patch" class="primary" disabled>Patch A → B</button><button id="undo" disabled>Undo B → A</button><button id="export" disabled>All changes · 差异清单</button></div>
-<small>Exports include values and all paths. Apply only to the exact starting document. 导出含原始值，请仅对匹配的版本应用补丁。</small></section>
-<footer>Runs locally in your browser · <a href="https://github.com/DamienHarry/json-pointer-diff">Source and usage</a> · MIT</footer>
+<header>
+  <div class="wrap mast">
+    <div class="identity">
+      <svg aria-hidden="true" viewBox="0 0 44 44" fill="none" width="44" height="44">
+        <rect width="44" height="44" rx="12" fill="#214ed8"/>
+        <path d="M9 13h6c7 0 7 18 15 18h5M9 31h6c7 0 7-18 15-18h5" stroke="white" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="m29 8 5 5-5 5M29 26l5 5-5 5" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h1>JSON Pointer Diff</h1>
+      <span class="tag" data-t="offline">Local only</span>
+    </div>
+    <nav class="actions">
+      <button id="stops" class="soft" data-t="stops">Try a reordered route</button>
+      <button id="example" data-t="basic">Basic example</button>
+      <button id="language" lang="zh-CN">中文</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap layout">
+  <section class="input card">
+    <div class="line">
+      <h2 data-t="docs">Documents</h2>
+      <div class="actions">
+        <button id="swap" class="bare" data-t="swap">Swap</button>
+        <button id="clear" class="bare" data-t="clear">Clear</button>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="doc">
+        <div class="line">
+          <label for="before"><span class="side">A</span> <span data-t="before">Before</span></label>
+          <button id="load-before" data-t="loadA">Open A</button>
+          <input type="file" id="pick-before" accept=".json,application/json" aria-label="A" hidden>
+        </div>
+        <textarea id="before" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" placeholder="{}"></textarea>
+      </div>
+      <div class="doc">
+        <div class="line">
+          <label for="after"><span class="side b">B</span> <span data-t="after">After</span></label>
+          <button id="load-after" data-t="loadB">Open B</button>
+          <input type="file" id="pick-after" accept=".json,application/json" aria-label="B" hidden>
+        </div>
+        <textarea id="after" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" placeholder="{}"></textarea>
+      </div>
+    </div>
+    <p class="hint" data-t="limit">Paste JSON or drop one file on either side. UTF-8, up to 4 MiB each.</p>
+    <div class="rules">
+      <div class="toggle">
+        <button id="positional" aria-pressed="true" data-t="position">By index</button>
+        <button id="keyed" aria-pressed="false" data-t="keyed">By key</button>
+      </div>
+      <div id="key-form" hidden>
+        <div class="pointers">
+          <label><span data-t="array">Array path</span><input id="array" spellcheck="false" autocomplete="off" placeholder="/items" aria-describedby="path-hint"></label>
+          <label><span data-t="key">Key in item</span><input id="key" spellcheck="false" autocomplete="off" value="/id" aria-describedby="path-hint"></label>
+        </div>
+        <p id="path-hint" class="hint" data-t="hint">Leave the array path empty for a root array. Use a unique string or integer.</p>
+      </div>
+      <p id="pos-info" class="hint" data-t="posInfo">Compare each position. If records move, switch to a unique key to follow them.</p>
+      <button id="compare" class="primary" data-t="compare">Compare</button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+  <div class="work">
+    <section class="card" id="overview">
+      <div class="line">
+        <h2 data-t="review">Review</h2>
+        <span id="scope" class="scope"></span>
+      </div>
+      <div class="metrics" id="metrics" hidden></div>
+      <p class="hint" id="intro" data-t="intro">Choose two documents or open an example to get started.</p>
+      <div id="map" hidden>
+        <div class="line">
+          <h3 data-t="order">Record order</h3>
+          <button id="all" data-t="all">Show all</button>
+        </div>
+        <div id="links"></div>
+        <div id="legend" class="actions hint">
+          <span class="stay" data-t="stay">Same order</span>
+          <span class="moved" data-t="move">Moved</span>
+          <span class="removed" data-t="remove">Removed</span>
+          <span class="added" data-t="add">Added</span>
+        </div>
+        <p id="traced" role="status"></p>
+        <p id="order-hint" class="hint" data-t="mapHint">Choose a record to filter edits. Position shifts from inserts or removals need no move.</p>
+      </div>
+    </section>
+    <section class="card">
+      <div class="line filters">
+        <h2 data-t="changes">Changes</h2>
+        <label><span class="sr" data-t="filter">Filter paths</span><input type="search" autocomplete="off" id="query" placeholder="Filter paths"></label>
+      </div>
+      <p id="summary" role="status" class="hint"></p>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="tableTitle">
+        <table>
+          <caption id="tableTitle" class="sr" data-t="changeTable">Changes by path</caption>
+          <thead><tr><th data-t="change">Change</th><th>JSON Pointer</th><th>A</th><th>B</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="line pages" id="pages" hidden>
+        <button id="prev" data-t="prev">Previous</button><span id="range"></span><button id="next" data-t="next">Next</button>
+      </div>
+      <details id="sequence">
+        <summary data-t="sequence">View patch steps</summary>
+        <p class="hint" data-t="stepHint">Apply in this order. A move's destination is evaluated after removal. The table above uses the original and final positions.</p>
+        <div class="toggle">
+          <button id="preview-forward" aria-pressed="true">A → B</button>
+          <button id="preview-back" aria-pressed="false">B → A</button>
+        </div>
+        <ol id="commands"></ol>
+        <div class="line pages" id="cmd-pages" hidden>
+          <button id="cmd-prev" data-t="prev">Previous</button><span id="cmd-range"></span><button id="cmd-next" data-t="next">Next</button>
+        </div>
+      </details>
+      <label class="guard"><input type="checkbox" id="guard"><span data-t="guard">Check the whole starting document first (adds a test with all its data)</span></label>
+      <div class="actions downloads">
+        <button id="patch" class="primary" disabled data-t="patch">Patch A → B</button>
+        <button id="undo" disabled data-t="undo">Undo B → A</button>
+        <button id="export" disabled data-t="export">All changes</button>
+        <button id="counts" disabled data-t="counts">Counts only</button>
+      </div>
+      <p class="hint" data-t="privacy">Filters affect the view only. All exports except counts include original data. Apply only to the exact starting document.</p>
+    </section>
+  </div>
 </main>
+<footer class="wrap line">
+  <p data-t="foot">Local processing · No uploads or saved inputs</p>
+  <a href="https://github.com/DamienHarry/json-pointer-diff" rel="noreferrer" data-t="source">Source &amp; CLI · MIT</a>
+</footer>
 <script>
 "use strict";
-const $ = id => document.getElementById(id);
-function statusMessage(message, error = false) {
-  $("status").textContent = message;
-  $("status").classList.toggle("error", error);
-}
-function downloadText(name, content, type = "text/plain;charset=utf-8") {
-  const url = URL.createObjectURL(new Blob([content], {type}));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-const MAX_INPUT = 4*1024*1024;
-// JSON.parse accepts duplicate names and overwrites the earlier value.
-// Check the valid text too, decoding escapes so "\u0061" and "a" collide.
-function checkKeys(text) {
-  const stack=[];
-  for (const token of text.matchAll(/"(?:[^"\\]|\\.)*"|[{}\[\]]/g)) {
-    const word=token[0];
-    if (word==="{" || word==="[") {
-      stack.push(word==="{" ? new Set() : null);
-      if (stack.length > 160) throw Error("Nesting exceeds 160 levels.");
-    } else if (word==="}" || word==="]") stack.pop();
-    else {
-      let i=token.index+word.length;
-      while (i<text.length && /\s/.test(text[i])) i++;
-      if (text[i]!==":") continue;
-      const key=JSON.parse(word), seen=stack[stack.length-1];
-      if (seen.has(key)) throw Error("Duplicate object key near character "+(token.index+1)+".");
-      seen.add(key);
+// Used as-is in the offline app. No network, filesystem access or dynamic code.
+const Diff = (() => {
+  const MAX_INPUT = 4 * 1024 * 1024, MAX_ROWS = 100000, MAX_PATHS = 6000000;
+  const isRecord = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  const token = k => String(k).replace(/~/g, "~0").replace(/\//g, "~1");
+
+  function fail(en, zh) {
+    const error = new Error(en);
+    error.zh = zh;
+    throw error;
+  }
+
+  // Compare decimal values, ignoring the written exponent and redundant zeroes.
+  // An input is admissible only if emitting it as JSON preserves that value.
+  function decimal(raw) {
+    const [mantissa, e = "0"] = raw.toLowerCase().split("e");
+    const [whole, fraction = ""] = mantissa.replace("-", "").split(".");
+    const digits = (whole + fraction).replace(/^0+/, "");
+    if (!digits.length) return "0";
+    let end = digits.length;
+    while (digits[end - 1] === "0") end--;
+    const significant = digits.slice(0, end);
+    return (raw.startsWith("-") ? "-" : "") + significant + "e" +
+      (Number(e) - fraction.length + digits.length - significant.length);
+  }
+
+  // Scan only syntactically valid JSON. JSON.parse alone overwrites repeated
+  // names. Decode string tokens first, so "\u0061" and "a" collide as names.
+  function parseDoc(text, label = "JSON") {
+    const bad = (en, zh) => fail(label + " · " + en, label + " · " + zh);
+    if (text.length > MAX_INPUT) bad("Use at most 4,194,304 characters.", "最多 4,194,304 个 UTF-16 单元。");
+    text = text.replace(/^\uFEFF/, "");
+    let data;
+    try { data = JSON.parse(text); }
+    catch (error) {
+      // Avoid echoing potentially private values in a command-line diagnostic.
+      const at = /position (\d+)/i.exec(error.message);
+      bad("Invalid JSON" + (at ? " near character " + (Number(at[1]) + 1) : "") + ".",
+          "JSON 格式错误" + (at ? "，请检查第 " + (Number(at[1]) + 1) + " 个字符附近" : "") + "。");
     }
-  }
-}
-function parseDoc(text,label) {
-  try {
-    if (text.length>MAX_INPUT) throw Error("Use at most 4,194,304 characters.");
-    text=text.replace(/^\uFEFF/,"");
-    const data=JSON.parse(text,(key,value)=>{
-      if (typeof value === "number" && (!Number.isFinite(value) ||
-          (Number.isInteger(value) && !Number.isSafeInteger(value))))
-        throw Error("Use quoted strings for numbers beyond the JavaScript safe integer range.");
-      return value;
-    });
-    checkKeys(text);
-    return data;
-  } catch(e) { throw Error(label+" · "+e.message); }
-}
-function changes(before, after) {
-  const found = [];
-  let pathLength=0;
-  function append(change) {
-    pathLength+=change.path.length;
-    if (found.length>=100000 || pathLength>6000000)
-      throw Error("Too many changes or path characters. Compare smaller subtrees.");
-    found.push(change);
-  }
-  const kind = v => v===null ? "null" : Array.isArray(v) ? "array" : typeof v;
-  function visit(a,b,path) {
-    if (a===b) return;
-    const k=kind(a);
-    if (k!==kind(b) || (k!=="object" && k!=="array")) {
-      append({type:"changed",path,before:a,after:b}); return;
-    }
-    const keys=[...new Set([...Object.keys(a),...Object.keys(b)])];
-    keys.sort(k==="array" ? (x,y)=>Number(x)-Number(y) : undefined);
-    for (const key of keys) {
-      const next=path+"/"+key.replace(/~/g,"~0").replace(/\//g,"~1");
-      if (!Object.hasOwn(a,key)) append({type:"added",path:next,after:b[key]});
-      else if (!Object.hasOwn(b,key)) append({type:"removed",path:next,before:a[key]});
-      else visit(a[key],b[key],next);
-    }
-  }
-  visit(before,after,"");
-  return found;
-}
-function patch(entries,reverse=false) {
-  const remove=[], write=[];
-  // The diff emits disjoint paths. Array length changes occur only at
-  // the tail. Pop descending indexes and append ascending indexes.
-  for (const item of entries) {
-    const path=item.path;
-    if (item.type===(reverse?"added":"removed")) remove.push({op:"remove",path});
-    else write.push({op:item.type==="changed"?"replace":"add",path,
-                     value:reverse?item.before:item.after});
-  }
-  return remove.reverse().concat(write);
-}
-let result=null, page=0, sample=false;
-const reads={before:0,after:0};
-function cancelReads() { reads.before++; reads.after++; }
-const size=100;
-const outputs=["export","patch","undo"];
-function render() {
-  const rows=$("rows"); rows.replaceChildren();
-  $("pages").hidden=true;
-  if (!result) { $("summary").textContent=""; return; }
-  const filtered=result.filter(x=>x.path.includes($("query").value));
-  const start=page*size;
-  $("summary").textContent=result.length ?
-    filtered.length+" / "+result.length+" changes match · 导出包含全部差异" :
-    "Documents are equal by value · 两份内容相同";
-  for (const item of filtered.slice(start,start+size)) {
-    const row=rows.insertRow();
-    row.dataset.kind=item.type;
-    for (const value of [item.type,item.path||"(root)",JSON.stringify(item.before),JSON.stringify(item.after)]) {
-      const cell=row.insertCell();
-      cell.textContent=value===undefined ? "—" : value;
-    }
-  }
-  $("pages").hidden=filtered.length<=size;
-  $("prev").disabled=page===0;
-  $("next").disabled=start+size>=filtered.length;
-  $("range").textContent=(start+1)+"–"+Math.min(start+size,filtered.length)+" / "+filtered.length;
-}
-function invalidate() {
-  result=null; page=0;
-  for (const id of outputs) $(id).disabled=true;
-  render(); statusMessage("");
-}
-function compare() {
-  invalidate();
-  try {
-    result=changes(parseDoc($("before").value,"Before"),parseDoc($("after").value,"After"));
-    render();
-    for (const id of outputs) $(id).disabled=false;
-  } catch(e) { statusMessage(e.message,true); }
-}
-function example() {
-  cancelReads(); sample=true;
-  $("before").value=JSON.stringify({model:"demo",settings:{"a/b":1},tags:["draft","old"]},null,2);
-  $("after").value=JSON.stringify({model:"demo",settings:{"a/b":2,stream:true},tags:[]},null,2);
-  $("query").value=""; compare();
-}
-for (const id of ["before","after"]) {
-  $(id).oninput=()=>{reads[id]++;sample=false;invalidate();};
-  $("pick-"+id).onchange=async e=>{
-    const file=e.target.files[0]; e.target.value="";
-    if (!file) return;
-    const ticket=++reads[id];
-    try {
-      if (file.size>MAX_INPUT) throw Error();
-      const value=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
-      if (ticket!==reads[id]) return;
-      if (sample) {
-        $("before").value=$("after").value=$("query").value="";
-        sample=false;
+    const stack = [];
+    for (const match of text.matchAll(/"(?:[^"\\]|\\.)*"|[{}\[\]]|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g)) {
+      const word = match[0];
+      if (word === "{" || word === "[") {
+        stack.push(word === "{" ? new Set() : null);
+        if (stack.length > 160) bad("Nesting exceeds 160 levels.", "嵌套超过 160 层。");
+      } else if (word === "}" || word === "]") stack.pop();
+      else if (word[0] === '"') {
+        let i = match.index + word.length;
+        while (i < text.length && /\s/.test(text[i])) i++;
+        if (text[i] !== ":") continue;
+        const key = JSON.parse(word), seen = stack[stack.length - 1];
+        if (seen.has(key)) bad("Duplicate object key near character " + (match.index + 1) + ".",
+                               "第 " + (match.index + 1) + " 个字符附近有重复属性。");
+        seen.add(key);
+      } else {
+        const value = Number(word);
+        if (!Number.isFinite(value) || (Number.isInteger(value) && !Number.isSafeInteger(value)) ||
+            (word !== String(value) && decimal(word) !== decimal(String(value)))) {
+          bad("Number loses precision at character " + (match.index + 1) + ". Use a quoted string.",
+              "第 " + (match.index + 1) + " 个字符处的数字可能丢失精度，请用引号包成字符串。");
+        }
       }
-      $(id).value=value;
-      if ($("before").value.trim() && $("after").value.trim()) compare();
-      else invalidate();
-    } catch {
-      if (ticket===reads[id]) statusMessage("Choose UTF-8 JSON under 4 MiB · 文件须为 UTF-8，最大 4 MiB",true);
+    }
+    return data;
+  }
+
+  function parts(pointer) {
+    if (pointer === "") return [];
+    if (typeof pointer !== "string" || !pointer.startsWith("/") || /~(?![01])/.test(pointer))
+      fail("Use a JSON Pointer. Start with / and escape ~ as ~0 and / as ~1.",
+           "请输入以 / 开头的 JSON 指针。属性名中的 ~ 写作 ~0，/ 写作 ~1。");
+    if (pointer.length > 4096 || pointer.split("/").length > 161)
+      fail("Pointer exceeds 4,096 characters or 160 levels.", "指针超过 4,096 个字符或 160 层。");
+    return pointer.slice(1).split("/").map(k => k.replace(/~1/g, "/").replace(/~0/g, "~"));
+  }
+
+  function child(parent, key) {
+    if (Array.isArray(parent)) {
+      if (!/^(0|[1-9]\d*)$/.test(key) || Number(key) >= parent.length) return undefined;
+    } else if (!isRecord(parent) || !Object.hasOwn(parent, key)) return undefined;
+    return parent[key];
+  }
+
+  function selectPair(a, b, pointer) {
+    for (const k of parts(pointer)) {
+      if (Array.isArray(a) !== Array.isArray(b)) {
+        fail("Parent containers must be of the same type on both sides.", "两份文档中，数组上层的容器类型须一致。");
+      }
+      a = child(a, k); b = child(b, k);
+    }
+    if (!Array.isArray(a) || !Array.isArray(b))
+      fail("The selected path must point to an array in both documents.", "所选路径在两边都要指向数组。");
+    if (Math.max(a.length, b.length) > MAX_ROWS)
+      fail("Match at most 100,000 records per side.", "每边最多按编号匹配 100,000 条记录。");
+    return [a, b];
+  }
+
+  function keysOf(records, path, side) {
+    const index = new Map();
+    for (let i = 0; i < records.length; i++) {
+      const row = records[i];
+      let id = row;
+      for (const part of path) id = child(id, part);
+      if (!isRecord(row) || !(Number.isSafeInteger(id) || (typeof id === "string" && id.trim().length))) {
+        fail(side + "[" + i + "] needs an object with a nonblank string or safe integer key.",
+             side + "[" + i + "] 应为对象，编号须为非空白字符串或安全整数。");
+      }
+      if (index.has(id)) {
+        const locations = side + "[" + index.get(id) + "] / " + side + "[" + i + "]";
+        fail("Duplicate key at " + locations + ". Choose a unique field.", locations + " 编号重复，请换用唯一字段。");
+      }
+      index.set(id, i);
+    }
+    return index;
+  }
+
+  function budget() {
+    let n = 0, chars = 0;
+    return (entry) => {
+      chars += entry.path.length + (entry.beforePath?.length || 0);
+      if (++n > MAX_ROWS || chars > MAX_PATHS)
+        fail("Too many changes or path characters. Compare smaller subtrees.", "差异条数或路径过长，请分段比较。");
+    };
+  }
+
+  // Array positions are the default everywhere except one explicitly selected
+  // subtree. Tail edits are safe because the common prefix keeps its positions.
+  function visit(a, b, path, append, omit) {
+    if (a === b || path === omit) return;
+    if (Array.isArray(a) && Array.isArray(b)) {
+      const common = Math.min(a.length, b.length);
+      for (let i = 0; i < common; i++) visit(a[i], b[i], path + "/" + i, append, omit);
+      for (let i = common; i < a.length; i++) append({type:"removed", path:path + "/" + i, before:a[i]});
+      for (let i = common; i < b.length; i++) append({type:"added", path:path + "/" + i, after:b[i]});
+    } else if (isRecord(a) && isRecord(b)) {
+      const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].sort();
+      for (const key of keys) {
+        const next = path + "/" + token(key);
+        if (!Object.hasOwn(a,key)) append({type:"added", path:next, after:b[key]});
+        else if (!Object.hasOwn(b,key)) append({type:"removed", path:next, before:a[key]});
+        else visit(a[key], b[key], next, append, omit);
+      }
+    } else append({type:"changed", path, before:a, after:b});
+  }
+
+  function changes(a, b) {
+    const result = [], count = budget();
+    visit(a, b, "", item => { count(item); result.push(item); });
+    return result;
+  }
+
+  function patch(entries, reverse = false) {
+    const remove = [], write = [];
+    for (const item of entries) {
+      const path = item.path;
+      if (item.type === (reverse ? "added" : "removed")) remove.push({op:"remove", path});
+      else write.push({op:item.type === "changed" ? "replace" : "add", path,
+                       value:reverse ? item.before : item.after});
+    }
+    return remove.reverse().concat(write);
+  }
+
+  // Original ranks, read in target order. The keys not moved by any plan
+  // form an increasing subsequence. Keeping a longest one reaches this bound.
+  function anchors(order) {
+    const tails = [], previous = new Int32Array(order.length);
+    for (let i = 0; i < order.length; i++) {
+      let lo = 0, hi = tails.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        if (order[tails[mid]] < order[i]) lo = mid + 1;
+        else hi = mid;
+      }
+      previous[i] = lo ? tails[lo - 1] : -1;
+      tails[lo] = i;
+    }
+    const stay = new Set();
+    for (let i = tails.at(-1); i >= 0; i = previous[i]) stay.add(order[i]);
+    return stay;
+  }
+
+  // Indexed buckets. A retained original slot contains its item plus any
+  // moves placed immediately before it. An extra slot represents the end.
+  // No repeated splice/indexOf when a large array is reversed.
+  class Positions {
+    constructor(n) {
+      this.tree = new Int32Array(n + 2);
+      for (let i = 1; i <= n; i++) this.tree[i] = i & -i;
+      // The end bucket starts empty.
+      this.tree[n + 1] = ((n + 1) & -(n + 1)) - 1;
+    }
+    shift(slot, amount) {
+      for (let i = slot + 1; i < this.tree.length; i += i & -i) this.tree[i] += amount;
+    }
+    before(slot) {
+      let n = 0;
+      for (let i = slot; i; i -= i & -i) n += this.tree[i];
+      return n;
+    }
+  }
+
+  function plan(a, b, options = {}) {
+    const keyed = options.array !== undefined || options.key !== undefined;
+    const rows = [], count = budget(), plain = [], fields = [], steps = [], inverse = [];
+    const before = [], after = [];
+    const stats = {format:"json-pointer-diff/1", mode:keyed ? "key" : "index",
+      added:0, removed:0, changed:0, moved:0};
+    function record(row) {
+      count(row);
+      rows.push(row);
+      stats[row.type]++;
+    }
+    function push(op, undo) {
+      steps.push(op);
+      inverse.push(undo);
+    }
+    if (keyed) {
+      const path = options.array ?? "", key = options.key ?? "/id";
+      const [left, right] = selectPair(a, b, path);
+      if (!key) fail("Choose a key within each object, such as /id.", "请填写对象内的编号指针，例如 /id。");
+      const lookup = parts(key);
+      const oldIds = keysOf(left, lookup, "A"), newIds = keysOf(right, lookup, "B");
+      const at = i => path + "/" + i;
+      const rank = new Map();
+      for (const [id, i] of oldIds) {
+        const j = newIds.get(id);
+        const item = {id, from:i, to:j ?? null, moved:false, edits:0};
+        before[i] = item;
+        if (j !== undefined) {
+          after[j] = item;
+          rank.set(id, rank.size);
+        }
+      }
+      const common = [];
+      for (const [id, j] of newIds) {
+        if (oldIds.has(id)) common.push(after[j]);
+        else after[j] = {id, from:null, to:j, moved:false, edits:0};
+      }
+      // 1. Tail to head. Every removal still has its original index.
+      for (let i = left.length - 1; i >= 0; i--) {
+        if (before[i].to !== null) continue;
+        record({type:"removed", fromIndex:i, toIndex:null, path:at(i), before:left[i]});
+        push({op:"remove", path:at(i)}, {op:"add", path:at(i), value:left[i]});
+      }
+      // 2. Work backwards, putting each moved item at the front of the
+      // next anchor's bucket. An RFC 6902 destination is *after* removal.
+      const order = common.map(item => rank.get(item.id)), keep = anchors(order);
+      const positions = new Positions(common.length);
+      let anchor = common.length;
+      for (let i = common.length - 1; i >= 0; i--) {
+        const original = order[i];
+        if (keep.has(original)) { anchor = original; continue; }
+        const item = common[i], from = at(positions.before(original));
+        positions.shift(original, -1);
+        const destination = at(positions.before(anchor));
+        positions.shift(anchor, 1);
+        item.moved = true;
+        record({type:"moved", fromIndex:item.from, toIndex:item.to,
+                beforePath:at(item.from), path:at(item.to)});
+        push({op:"move", from, path:destination}, {op:"move", from:destination, path:from});
+      }
+      // 3. With the retained items in target order, insert new records and
+      // describe edits at their final coordinates. The inverse edits fields
+      // before reversing insertions, moves and deletions.
+      for (const item of after) {
+        const i = item.from, j = item.to;
+        if (i === null) {
+          record({type:"added", fromIndex:null, toIndex:j, path:at(j), after:right[j]});
+          push({op:"add", path:at(j), value:right[j]}, {op:"remove", path:at(j)});
+        } else {
+          visit(left[i], right[j], "", delta => {
+            const row = {...delta, fromIndex:i, toIndex:j, beforePath:at(i) + delta.path,
+                         path:at(j) + delta.path};
+            record(row);
+            fields.push(row);
+            item.edits++;
+          });
+        }
+      }
+      stats.records = {before:left.length, after:right.length, matched:common.length,
+        removed:left.length - common.length, added:right.length - common.length,
+        edited:common.filter(r => r.edits).length, retained:keep.size};
+    }
+    // Both paths must exist, with the same parent kinds. Common ancestor
+    // array positions cannot be changed by another edit at the tail.
+    visit(a, b, "", row => { record(row); plain.push(row); }, keyed ? (options.array ?? "") : undefined);
+    stats.operations = rows.length;
+    stats.contentChanged = rows.length > stats.moved;
+    function operations(reverse = false, guard = false) {
+      const check = guard ? [{op:"test", path:"", value:reverse ? b : a}] : [];
+      return reverse
+        ? check.concat(patch(plain, true), patch(fields, true), inverse.slice().reverse())
+        : check.concat(steps, patch(fields), patch(plain));
+    }
+    return {rows, stats, before, after, operations};
+  }
+
+  return {MAX_INPUT, parseDoc, changes, patch, plan};
+})();
+if (typeof module === "object" && module.exports) module.exports = Diff;
+
+const STOPS = ["{\n  \"stops\": [\n    {\"id\":\"PIER\",\"bay\":2,\"time\":\"08:10\"},\n    {\"id\":\"MILL\",\"bay\":1,\"time\":\"08:18\"},\n    {\"id\":\"HILL\",\"bay\":3,\"time\":\"08:26\"},\n    {\"id\":\"LAKE\",\"bay\":4,\"time\":\"08:35\"},\n    {\"id\":\"WEST\",\"bay\":2,\"time\":\"08:44\"}\n  ]\n}","{\n  \"stops\": [\n    {\"id\":\"HILL\",\"bay\":5,\"time\":\"08:03\"},\n    {\"id\":\"PIER\",\"bay\":2,\"time\":\"08:10\"},\n    {\"id\":\"MILL\",\"bay\":1,\"time\":\"08:18\"},\n    {\"id\":\"PARK\",\"bay\":6,\"time\":\"08:39\"},\n    {\"id\":\"WEST\",\"bay\":2,\"time\":\"08:44\"}\n  ]\n}"];
+"use strict";
+const $ = id => document.getElementById(id);
+const zh = {
+  offline:"仅在本机处理", stops:"试试站点调序", basic:"基础示例", docs:"输入文档",
+  swap:"交换", clear:"清空", before:"原始", after:"新版", loadA:"打开 A", loadB:"打开 B",
+  limit:"可粘贴 JSON，或把单个文件拖到对应输入框。UTF-8，每份最多 4 MiB。",
+  position:"按位置", keyed:"按编号", array:"数组路径", key:"记录内的编号",
+  hint:"文档本身是数组时，左栏留空。编号应为唯一的字符串或整数。",
+  posInfo:"逐个位置比较。记录发生调序时，可以用唯一编号跟踪同一条记录。",
+  compare:"开始对比", review:"对比结果", intro:"选择两份文档，或点击上方示例。",
+  order:"记录顺序", all:"显示全部", stay:"相对顺序保留", move:"移动", remove:"删除", add:"新增",
+  mapHint:"点击编号查看相关变化。插入或删除其他记录引起的位置偏移无需移动操作。",
+  changes:"变化清单", filter:"筛选路径", changeTable:"各路径的变化", change:"变化",
+  prev:"上一页", next:"下一页", sequence:"查看补丁执行顺序",
+  stepHint:"请按顺序应用。移动的目标位置按移除后计算。上表使用原始和最终位置。",
+  guard:"先核对完整的起始文档（补丁会额外包含这份文档的所有数据）",
+  patch:"正向 A → B", undo:"撤销 B → A", export:"全部变化", counts:"仅导出统计",
+  privacy:"筛选只影响当前视图。除统计外，导出可能包含原始数据。请仅对完全匹配的起始文档应用补丁。",
+  foot:"本地处理 · 不上传或保存输入", source:"源码与命令行 · MIT"
+};
+const labels = Array.from(document.querySelectorAll("[data-t]"), el => [el,el.textContent]);
+const names = {
+  operations:["Total","合计"], moved:["Moved","移动"], changed:["Changed","修改"],
+  added:["Added","新增"], removed:["Removed","删除"]
+};
+const size = 100, chunk = 10;
+const outputs = ["patch","undo","export","counts"];
+let chinese = navigator.language.toLowerCase().startsWith("zh");
+let active = null, keyed = false, sample = false, focus = null;
+let page = 0, cmdPage = 0, lookupPage = 0, reverse = false;
+let problem = null;
+const reads = {before:0,after:0};
+const pending = new Set();
+const tx = (en,cn) => chinese ? cn : en;
+const textID = r => JSON.stringify(r.id);
+const kind = r => r.from === null ? "added" : r.to === null ? "removed" : r.moved ? "moved" : "stay";
+const coord = (side,n) => n === null ? "—" : side+"["+n+"]";
+function make(tag, cls, text) {
+  const el=document.createElement(tag);
+  if (cls) el.className=cls;
+  if (text!==undefined) el.textContent=text;
+  return el;
+}
+function press(el,state) { el.setAttribute("aria-pressed",String(state)); }
+function tButton(caption, action, disabled) {
+  const el=make("button","",caption);
+  el.onclick=action;
+  el.disabled=disabled;
+  return el;
+}
+
+function message() {
+  $("status").classList.toggle("error",!!problem);
+  $("status").textContent=problem ? tx(problem.message,problem.zh||problem.message) :
+    pending.size ? tx("Reading files…","读取文件中…") :
+    active ? "" : tx("Compare to refresh the results.","点击「开始对比」刷新结果。");
+}
+
+function language() {
+  document.documentElement.lang=chinese?"zh-CN":"en";
+  for (const [el,en] of labels) el.textContent=tx(en,zh[el.dataset.t]);
+  $("language").textContent=tx("中文","English");
+  $("language").lang=tx("zh-CN","en");
+  $("query").placeholder=tx("Filter paths","筛选路径");
+  message();
+}
+function metrics() {
+  const container=$("metrics");
+  container.replaceChildren();
+  container.hidden=!active;
+  $("intro").hidden=!!active;
+  $("scope").textContent="";
+  $("scope").title="";
+  if (!active) return;
+  const s=active.stats;
+  const desc=keyed ? ($("array").value||tx("(root)","（根）"))+" · "+$("key").value :
+                    tx("By index","按位置");
+  $("scope").textContent=desc; $("scope").title=desc;
+  for (const name of Object.keys(names)) {
+    const card=make("div","stat "+name);
+    const value=make("strong","",s[name]);
+    if (s[name]>999) value.style.fontSize=s[name]>99999?"12px":"15px";
+    card.append(value, make("span","",tx(...names[name])));
+    container.append(card);
+  }
+}
+
+function trace(item) {
+  focus=focus===item?null:item;
+  page=0;
+  highlight(); table();
+}
+function highlight() {
+  const picked = focus;
+  for (const el of $("links").querySelectorAll(".item")) {
+    press(el, el.record===picked);
+  }
+  for (const el of $("links").querySelectorAll(".wire")) {
+    el.classList.toggle("selected",el.record===picked);
+    el.classList.toggle("dim",!!picked && el.record!==picked);
+  }
+  const note=$("traced");
+  note.textContent="";
+  if (picked) {
+    const path=coord("A",picked.from)+" → "+coord("B",picked.to);
+    const action=kind(picked);
+    const label=action==="stay" ? tx("Kept in order","相对顺序保留") : tx(...names[action]);
+    note.textContent=path+"  ·  "+textID(picked)+"  ·  "+label+
+      (picked.from!==null && picked.to!==null ? tx(" · Field edits "+picked.edits," · 字段变化 "+picked.edits) : "");
+  }
+  $("all").disabled=!focus && !$("query").value && !$("lookup")?.value;
+}
+function badge(item, side) {
+  const label=textID(item), style=kind(item);
+  const address=side==="both" ? coord("A",item.from)+" → "+coord("B",item.to) :
+                coord(side,side==="A"?item.from:item.to);
+  const btn=make("button","item "+style);
+  btn.record=item;
+  btn.append(make("span","coord",address),make("span","id",label));
+  if (item.edits) btn.append(make("span","edits",tx(item.edits===1?"1 edit":item.edits+" edits","改 "+item.edits)));
+  const action=style==="stay" ? tx("Kept in order","相对顺序保留") : tx(...names[style]);
+  btn.title=address+" · "+label+" · "+action;
+  btn.append(make("span","sr"," · "+action));
+  btn.onclick=()=>trace(item);
+  return btn;
+}
+const svgNS="http://www.w3.org/2000/svg";
+function board() {
+  const box=make("div","board");
+  const left=make("div","mapSide"),right=make("div","mapSide");
+  const tracks=document.createElementNS(svgNS,"svg");
+  const n=Math.max(active.before.length,active.after.length);
+  tracks.style.height=n*37+"px";
+  tracks.setAttribute("viewBox","0 0 180 "+(n*37));
+  tracks.setAttribute("preserveAspectRatio","none"); tracks.setAttribute("aria-hidden","true");
+  const y=i=>i*37+18.5;
+  function wire(item) {
+    const line=document.createElementNS(svgNS,"path");
+    const x1=y(item.from),x2=y(item.to);
+    const d=item.to===null ? "M0 "+x1+"h29m-4 -4l8 8m0 -8l-8 8" :
+      item.from===null ? "M180 "+x2+"h-29m0 -5v10m-5 -5h10" :
+      "M0 "+x1+"C81 "+x1+" 99 "+x2+" 180 "+x2;
+    line.setAttribute("d",d); line.setAttribute("class","wire "+kind(item)); line.record=item;
+    tracks.append(line);
+  }
+  for (const r of active.before) { left.append(badge(r,"A")); if(!r.moved) wire(r); }
+  for (const r of active.after) { right.append(badge(r,"B")); if(r.from===null || r.moved) wire(r); }
+  box.append(left,tracks,right);
+  $("links").append(box);
+}
+function ledger(needle) {
+  const search=make("input");
+  search.type="search"; search.id="lookup"; search.autocomplete="off"; search.value=needle;
+  search.placeholder=tx("Find a key","搜索编号"); search.setAttribute("aria-label",search.placeholder);
+  const list=make("div"); list.id="ledger";
+  const nav=make("div","line pages");
+  const records=active.before.concat(active.after.filter(r=>r.from===null));
+  const all=records.map(r=>textID(r).toLowerCase());
+  function filter() {
+    const query=search.value.toLowerCase();
+    const filtered=query ? records.filter((_,i)=>all[i].includes(query)) : records;
+    list.replaceChildren(); nav.replaceChildren();
+    const start=lookupPage*chunk;
+    for (const item of filtered.slice(start,start+chunk)) list.append(badge(item,"both"));
+    if (!filtered.length) list.append(make("span","hint",tx("No matching key.","没有匹配的编号。")));
+    if (filtered.length>chunk) {
+      for (const [offset,caption,disabled] of [[-1,tx("Previous","上一页"),start===0],
+          [1,tx("Next","下一页"),start+chunk>=filtered.length]]) {
+        const code=offset<0?"left":"right";
+        const btn=tButton(caption,()=>{
+          lookupPage+=offset;filter();
+          const next=nav.querySelector("button[data-side="+code+"]");
+          (next?.disabled?nav.querySelector("button:enabled"):next)?.focus();
+        },disabled);
+        btn.dataset.side=code;
+        if (offset>0) nav.append(make("span","",(start+1)+"–"+Math.min(start+chunk,filtered.length)+" / "+filtered.length));
+        nav.append(btn);
+      }
+    }
+    highlight();
+  }
+  $("links").append(search,list,nav);
+  search.oninput=()=>{lookupPage=0;filter();};
+  filter();
+}
+function drawMap(preserveSearch) {
+  const needle=preserveSearch ? $("lookup")?.value||"" : "";
+  $("links").replaceChildren();
+  const n=active ? Math.max(active.before.length,active.after.length) : 0;
+  $("map").hidden=!n;
+  if (!n) { $("traced").textContent=""; return; }
+  if (n<=10) board();
+  else ledger(needle);
+  highlight();
+}
+
+function prettyPointer(pointer) {
+  if (!pointer) return tx("(root)","（根）");
+  // Quote controls and directional marks to keep addresses unambiguous.
+  return pointer.replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/g,
+    c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0"));
+}
+function show(cell,value,entry) {
+  const str=JSON.stringify(value);
+  if (str===undefined) { cell.textContent="—"; return; }
+  if (str.length<85 && !entry) {cell.textContent=str;return;}
+  const details=make("details");
+  const label=entry ? textID(entry) : "";
+  details.append(make("summary","",entry && label.length<28 ? label : str.length+tx(" chars"," 个字符")));
+  details.ontoggle=()=>{
+    if (details.open && !details.querySelector("pre")) {
+      const text=make("pre","",str); text.tabIndex=0;
+      details.append(text);
     }
   };
+  cell.append(details);
 }
-$("query").oninput=()=>{page=0;render();};
-$("compare").onclick=compare; $("example").onclick=example;
+function range(prefix,n,current) {
+  const start=current*size;
+  $(prefix+"pages").hidden=n<=size;
+  $(prefix+"prev").disabled=!current;
+  $(prefix+"next").disabled=start+size>=n;
+  $(prefix+"range").textContent=(start+1)+"–"+Math.min(start+size,n)+" / "+n;
+}
+function table() {
+  $("rows").replaceChildren(); $("pages").hidden=true; $("summary").textContent="";
+  if (!active) return;
+  const query=$("query").value;
+  const list=active.rows.filter(r=>{
+    if (focus && (r.fromIndex!==focus.from || r.toIndex!==focus.to)) return false;
+    return r.path.includes(query) || r.beforePath?.includes(query);
+  });
+  $("summary").textContent=active.rows.length ?
+    list.length+" / "+active.rows.length+tx(" changes match"," 项变化符合条件") :
+    tx("Documents are equal by value.","两份内容相同。");
+  range("",list.length,page);
+  for (const r of list.slice(page*size,(page+1)*size)) {
+    const tr=$("rows").insertRow();
+    tr.dataset.kind=r.type;
+    const type=tr.insertCell();
+    type.className=r.type; type.textContent=tx(...names[r.type]);
+    const ptr=tr.insertCell();
+    if (r.beforePath!==undefined && r.beforePath!==r.path)
+      ptr.append(make("small","","A "+prettyPointer(r.beforePath)));
+    ptr.append(document.createTextNode(prettyPointer(r.path)));
+    if (r.type==="moved") {
+      tr.insertCell().textContent=coord("A",r.fromIndex);
+      tr.insertCell().textContent=coord("B",r.toIndex);
+    } else {
+      show(tr.insertCell(),r.before,r.toIndex===null ? active.before[r.fromIndex] : null);
+      show(tr.insertCell(),r.after,r.fromIndex===null ? active.after[r.toIndex] : null);
+    }
+  }
+}
+function sequence() {
+  const list=$("commands");
+  list.replaceChildren();
+  $("sequence").hidden=!active;
+  press($("preview-forward"),!reverse); press($("preview-back"),reverse);
+  if (!active || !$("sequence").open) return;
+  const ops=active.operations(reverse,$("guard").checked);
+  list.start=cmdPage*size+1;
+  range("cmd-",ops.length,cmdPage);
+  list.hidden=!ops.length;
+  for (const op of ops.slice(cmdPage*size,(cmdPage+1)*size)) {
+    const from=op.op==="move" ? prettyPointer(op.from)+" → " : "";
+    list.append(make("li","",op.op+"  "+from+prettyPointer(op.path)));
+  }
+}
+function redraw(preserveSearch=false) {
+  metrics();drawMap(preserveSearch);table();sequence();message();
+  for (const id of outputs) $(id).disabled=!active;
+}
+function reset() {
+  active=null;problem=null;focus=null;page=cmdPage=lookupPage=0;
+}
+function invalidate() { reset();redraw(); }
+function compare() {
+  reset();
+  if (!pending.size) {
+    try {
+      const a=Diff.parseDoc($("before").value,"A"),b=Diff.parseDoc($("after").value,"B");
+      active=Diff.plan(a,b,keyed?{array:$("array").value,key:$("key").value}:{});
+    } catch (e) { problem=e; }
+  }
+  redraw();
+}
+function mode(value) {
+  keyed=value;
+  press($("keyed"),keyed);press($("positional"),!keyed);
+  $("key-form").hidden=!keyed;$("pos-info").hidden=keyed;
+}
+function cancelReads() {
+  reads.before++;reads.after++;pending.clear();
+}
+function clean() {
+  cancelReads(); sample=false;
+  $("before").value=$("after").value=$("query").value=$("array").value="";
+  $("key").value="/id";$("guard").checked=false;
+  $("sequence").open=false;reverse=false;
+  mode(false);invalidate();
+}
+function example(route) {
+  clean();
+  sample=true;
+  if (route) {
+    mode(true);
+    $("array").value="/stops";
+    [$("before").value,$("after").value]=STOPS;
+  } else {
+    $("before").value=JSON.stringify({model:"demo",settings:{"a/b":1},tags:["draft","old"]},null,2);
+    $("after").value=JSON.stringify({model:"demo",settings:{"a/b":2,stream:true},tags:[]},null,2);
+  }
+  compare();
+}
+function refresh() {
+  if (!pending.size && $("before").value.trim() && $("after").value.trim()) compare();
+  else invalidate();
+}
+async function load(id,files) {
+  if (!files?.length) return;
+  if (sample) clean();
+  const ticket=++reads[id];
+  pending.add(id); $(id).value=""; $("query").value="";
+  invalidate();
+  try {
+    if (files.length!==1 || files[0].size>Diff.MAX_INPUT) throw Error();
+    const value=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(await files[0].arrayBuffer());
+    if (ticket!==reads[id]) return;
+    pending.delete(id);
+    $(id).value=value;
+    refresh();
+  } catch {
+    if (ticket!==reads[id]) return;
+    pending.delete(id);
+    problem={message:"Choose one UTF-8 JSON file up to 4 MiB.",zh:"请选择一份 UTF-8 JSON 文件，最大 4 MiB。"};
+    message();
+  }
+}
+function download(id) {
+  if (!active) return;
+  const data=id==="counts" ? active.stats : id==="export" ? active.rows :
+    active.operations(id==="undo",$("guard").checked);
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data)+"\n"],{type:"application/json"}));
+  const a=make("a");
+  a.download="json-"+(id==="export"?"changes":id)+".json";a.href=url;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+for(const id of ["before","after"]) {
+  const pick=$("pick-"+id);
+  $("load-"+id).onclick=()=>pick.click();
+  pick.onchange=()=>{
+    const files=Array.from(pick.files);
+    pick.value="";load(id,files);
+  };
+  $(id).oninput=()=>{reads[id]++;pending.delete(id);sample=false;invalidate();};
+  $(id).ondragover=e=>{e.preventDefault();$(id).classList.add("over");};
+  $(id).ondragleave=()=>$(id).classList.remove("over");
+  $(id).ondrop=e=>{
+    e.preventDefault();$(id).classList.remove("over");
+    load(id,Array.from(e.dataTransfer.files));
+  };
+}
+for (const id of ["array","key"]) {
+  $(id).oninput=invalidate;
+  $(id).onkeydown=e=>{if(e.key==="Enter" && !e.isComposing)compare();};
+}
+for (const id of outputs) $(id).onclick=()=>download(id);
+$("all").onclick=()=>{
+  focus=null;page=lookupPage=0;
+  $("query").value="";drawMap();table();
+};
+$("positional").onclick=()=>{mode(false);$("query").value="";refresh();};
+$("keyed").onclick=()=>{mode(true);$("query").value="";refresh();};
+$("stops").onclick=()=>example(true);
+$("example").onclick=()=>example(false);
+$("language").onclick=()=>{chinese=!chinese;language();redraw(true);};
+$("compare").onclick=compare;
 $("swap").onclick=()=>{
   cancelReads();
   [$("before").value,$("after").value]=[$("after").value,$("before").value];
-  compare();
+  $("query").value="";
+  refresh();
 };
-$("clear").onclick=()=>{
-  cancelReads(); sample=false;
-  $("before").value=$("after").value=$("query").value="";
-  invalidate(); $("before").focus();
-};
-$("prev").onclick=()=>{page--;render();};
-$("next").onclick=()=>{page++;render();};
-for (const id of outputs) $(id).onclick=()=>{
-  const value=id==="export"?result:patch(result,id==="undo");
-  downloadText("json-"+(id==="export"?"changes":id)+".json",JSON.stringify(value)+"\n","application/json");
-};
-example();
+$("clear").onclick=()=>{clean();$("before").focus();};
+$("query").oninput=()=>{page=0;table();highlight();};
+$("guard").onchange=()=>{cmdPage=0;sequence();};
+$("sequence").ontoggle=sequence;
+$("preview-forward").onclick=()=>{reverse=false;cmdPage=0;sequence();};
+$("preview-back").onclick=()=>{reverse=true;cmdPage=0;sequence();};
+$("prev").onclick=()=>{page--;table();};
+$("next").onclick=()=>{page++;table();};
+$("cmd-prev").onclick=()=>{cmdPage--;sequence();};
+$("cmd-next").onclick=()=>{cmdPage++;sequence();};
+document.addEventListener("dragover",e=>e.preventDefault());
+document.addEventListener("drop",e=>e.preventDefault());
+language();
+example(location.hash!=="#basic");
 </script>
 </body>
 </html>

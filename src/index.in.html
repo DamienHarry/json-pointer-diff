@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>JSON Pointer Diff</title>
+  <link rel="icon" href="data:image/svg+xml,ICON_DATA">
+  <style>
+/* STYLE */
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap mast">
+    <div class="identity">
+      <svg aria-hidden="true" viewBox="0 0 44 44" fill="none" width="44" height="44">
+        <rect width="44" height="44" rx="12" fill="#214ed8"/>
+        <path d="M9 13h6c7 0 7 18 15 18h5M9 31h6c7 0 7-18 15-18h5" stroke="white" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="m29 8 5 5-5 5M29 26l5 5-5 5" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h1>JSON Pointer Diff</h1>
+      <span class="tag" data-t="offline">Local only</span>
+    </div>
+    <nav class="actions">
+      <button id="stops" class="soft" data-t="stops">Try a reordered route</button>
+      <button id="example" data-t="basic">Basic example</button>
+      <button id="language" lang="zh-CN">中文</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap layout">
+  <section class="input card">
+    <div class="line">
+      <h2 data-t="docs">Documents</h2>
+      <div class="actions">
+        <button id="swap" class="bare" data-t="swap">Swap</button>
+        <button id="clear" class="bare" data-t="clear">Clear</button>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="doc">
+        <div class="line">
+          <label for="before"><span class="side">A</span> <span data-t="before">Before</span></label>
+          <button id="load-before" data-t="loadA">Open A</button>
+          <input type="file" id="pick-before" accept=".json,application/json" aria-label="A" hidden>
+        </div>
+        <textarea id="before" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" placeholder="{}"></textarea>
+      </div>
+      <div class="doc">
+        <div class="line">
+          <label for="after"><span class="side b">B</span> <span data-t="after">After</span></label>
+          <button id="load-after" data-t="loadB">Open B</button>
+          <input type="file" id="pick-after" accept=".json,application/json" aria-label="B" hidden>
+        </div>
+        <textarea id="after" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" placeholder="{}"></textarea>
+      </div>
+    </div>
+    <p class="hint" data-t="limit">Paste JSON or drop one file on either side. UTF-8, up to 4 MiB each.</p>
+    <div class="rules">
+      <div class="toggle">
+        <button id="positional" aria-pressed="true" data-t="position">By index</button>
+        <button id="keyed" aria-pressed="false" data-t="keyed">By key</button>
+      </div>
+      <div id="key-form" hidden>
+        <div class="pointers">
+          <label><span data-t="array">Array path</span><input id="array" spellcheck="false" autocomplete="off" placeholder="/items" aria-describedby="path-hint"></label>
+          <label><span data-t="key">Key in item</span><input id="key" spellcheck="false" autocomplete="off" value="/id" aria-describedby="path-hint"></label>
+        </div>
+        <p id="path-hint" class="hint" data-t="hint">Leave the array path empty for a root array. Use a unique string or integer.</p>
+      </div>
+      <p id="pos-info" class="hint" data-t="posInfo">Compare each position. If records move, switch to a unique key to follow them.</p>
+      <button id="compare" class="primary" data-t="compare">Compare</button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+  <div class="work">
+    <section class="card" id="overview">
+      <div class="line">
+        <h2 data-t="review">Review</h2>
+        <span id="scope" class="scope"></span>
+      </div>
+      <div class="metrics" id="metrics" hidden></div>
+      <p class="hint" id="intro" data-t="intro">Choose two documents or open an example to get started.</p>
+      <div id="map" hidden>
+        <div class="line">
+          <h3 data-t="order">Record order</h3>
+          <button id="all" data-t="all">Show all</button>
+        </div>
+        <div id="links"></div>
+        <div id="legend" class="actions hint">
+          <span class="stay" data-t="stay">Same order</span>
+          <span class="moved" data-t="move">Moved</span>
+          <span class="removed" data-t="remove">Removed</span>
+          <span class="added" data-t="add">Added</span>
+        </div>
+        <p id="traced" role="status"></p>
+        <p id="order-hint" class="hint" data-t="mapHint">Choose a record to filter edits. Position shifts from inserts or removals need no move.</p>
+      </div>
+    </section>
+    <section class="card">
+      <div class="line filters">
+        <h2 data-t="changes">Changes</h2>
+        <label><span class="sr" data-t="filter">Filter paths</span><input type="search" autocomplete="off" id="query" placeholder="Filter paths"></label>
+      </div>
+      <p id="summary" role="status" class="hint"></p>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="tableTitle">
+        <table>
+          <caption id="tableTitle" class="sr" data-t="changeTable">Changes by path</caption>
+          <thead><tr><th data-t="change">Change</th><th>JSON Pointer</th><th>A</th><th>B</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="line pages" id="pages" hidden>
+        <button id="prev" data-t="prev">Previous</button><span id="range"></span><button id="next" data-t="next">Next</button>
+      </div>
+      <details id="sequence">
+        <summary data-t="sequence">View patch steps</summary>
+        <p class="hint" data-t="stepHint">Apply in this order. A move's destination is evaluated after removal. The table above uses the original and final positions.</p>
+        <div class="toggle">
+          <button id="preview-forward" aria-pressed="true">A → B</button>
+          <button id="preview-back" aria-pressed="false">B → A</button>
+        </div>
+        <ol id="commands"></ol>
+        <div class="line pages" id="cmd-pages" hidden>
+          <button id="cmd-prev" data-t="prev">Previous</button><span id="cmd-range"></span><button id="cmd-next" data-t="next">Next</button>
+        </div>
+      </details>
+      <label class="guard"><input type="checkbox" id="guard"><span data-t="guard">Check the whole starting document first (adds a test with all its data)</span></label>
+      <div class="actions downloads">
+        <button id="patch" class="primary" disabled data-t="patch">Patch A → B</button>
+        <button id="undo" disabled data-t="undo">Undo B → A</button>
+        <button id="export" disabled data-t="export">All changes</button>
+        <button id="counts" disabled data-t="counts">Counts only</button>
+      </div>
+      <p class="hint" data-t="privacy">Filters affect the view only. All exports except counts include original data. Apply only to the exact starting document.</p>
+    </section>
+  </div>
+</main>
+<footer class="wrap line">
+  <p data-t="foot">Local processing · No uploads or saved inputs</p>
+  <a href="https://github.com/DamienHarry/json-pointer-diff" rel="noreferrer" data-t="source">Source &amp; CLI · MIT</a>
+</footer>
+<script>
+/* SCRIPT */
+</script>
+</body>
+</html>

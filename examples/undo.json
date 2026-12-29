@@ -1,0 +1,1 @@
+[{"op":"replace","path":"/stops/0/bay","value":3},{"op":"replace","path":"/stops/0/time","value":"08:26"},{"op":"remove","path":"/stops/3"},{"op":"move","from":"/stops/0","path":"/stops/2"},{"op":"add","path":"/stops/3","value":{"id":"LAKE","bay":4,"time":"08:35"}}]

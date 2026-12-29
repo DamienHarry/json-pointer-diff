@@ -1,0 +1,9 @@
+{
+  "stops": [
+    {"id":"HILL","bay":5,"time":"08:03"},
+    {"id":"PIER","bay":2,"time":"08:10"},
+    {"id":"MILL","bay":1,"time":"08:18"},
+    {"id":"PARK","bay":6,"time":"08:39"},
+    {"id":"WEST","bay":2,"time":"08:44"}
+  ]
+}
