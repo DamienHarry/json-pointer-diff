@@ -47,6 +47,7 @@
     #summary { font-weight:600; }
     section { min-width:0; }
     @media(max-width:600px){ main{margin-top:.5rem;}h1{font-size:2rem;}table{min-width:500px;} }
+  .scroll:focus-visible{outline:3px solid #2164ab;outline-offset:3px}
   </style>
 </head>
 <body>
@@ -54,7 +55,7 @@
 <header><h1>JSON Pointer Diff</h1><p>Review changes by path. Download a JSON Patch to apply them or undo them.</p><p lang="zh-CN">本地比较两份 JSON，按路径查看变化，导出正向或逆向补丁。</p></header>
 <section><div class="grid"><div><label>Before · 原始 JSON<textarea id="before" autocomplete="off" spellcheck="false"></textarea></label><input type="file" accept=".json,application/json" id="pick-before" aria-label="Load before JSON"></div><div><label>After · 新 JSON<textarea id="after" autocomplete="off" spellcheck="false"></textarea></label><input type="file" accept=".json,application/json" id="pick-after" aria-label="Load after JSON"></div></div><div class="actions"><button id="compare" class="primary">Compare · 对比</button><button id="example">Load example · 示例</button><button id="swap">Swap · 交换</button><button id="clear">Clear · 清空</button></div></section>
 <p id="status" role="status" aria-live="polite"></p>
-<section><h2>Changes · 差异</h2><p id="summary" role="status"></p><label>Filter paths · 筛选路径<input id="query" type="search" placeholder="/settings"></label><div class="scroll"><table><thead><tr><th>Change</th><th>JSON Pointer</th><th>Before</th><th>After</th></tr></thead><tbody id="rows"></tbody></table></div>
+<section><h2>Changes · 差异</h2><p id="summary" role="status"></p><label>Filter paths · 筛选路径<input id="query" type="search" placeholder="/settings"></label><div class="scroll" role="region" tabindex="0" aria-label="Changes table · 差异表"><table><thead><tr><th>Change</th><th>JSON Pointer</th><th>Before</th><th>After</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div class="actions" id="pages" hidden><button id="prev">← Previous</button><span id="range"></span><button id="next">Next →</button></div>
 <div class="actions"><button id="patch" class="primary" disabled>Patch A → B</button><button id="undo" disabled>Undo B → A</button><button id="export" disabled>All changes · 差异清单</button></div>
 <small>Exports include values and all paths. Apply only to the exact starting document. 导出含原始值，请仅对匹配的版本应用补丁。</small></section>
