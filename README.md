@@ -21,3 +21,16 @@ If you find an edge case, open an issue with a small, non-sensitive input, the e
 ## License
 
 [MIT](./LICENSE).
+
+## Forward and undo patches
+
+Open two UTF-8 files or paste documents. In the built-in example, removing two tags emits `remove /tags/1` before `remove /tags/0`. **Patch A → B** exports [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902) add, remove and replace operations. **Undo B → A** builds the opposite patch, with the original values and array ordering. Both use [JSON Pointer](https://www.rfc-editor.org/rfc/rfc6901). You can also download the original change list with before/after values.
+
+- Apply each patch only to its exact starting document. It contains no precondition tests. Review sensitive values before sharing.
+- The algorithm compares indexes. It makes no attempt to infer array moves or minimize operation count. Formatting and key order are outside the comparison.
+- Duplicate names, unsafe integers and non-finite numbers are rejected. Limits per input are 4 MiB for files, 4,194,304 UTF-16 code units and 160 nesting levels. Reports are capped at 100,000 changes and 6 million combined path characters.
+- All 100-row pages are accessible. Search filters the view. All downloads include the full comparison.
+
+**正向与撤销**　导出 A → B 补丁可以把原始版本变为新版本。B → A 使用旧值还原，数组删除会从末尾开始。只对完全匹配的起始版本使用。两种补丁都可能包含敏感信息。
+
+Run `node --test test.cjs` with Node 18+. The tests apply both patches to 2,000 generated pairs using an independent interpreter.
