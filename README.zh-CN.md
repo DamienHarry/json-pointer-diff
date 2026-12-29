@@ -2,7 +2,7 @@
 
 **究竟是记录换了位置，还是数据改了？** 在本机对比两份 JSON，按编号追踪同一条记录，导出正向补丁、撤销补丁或只含统计的报告。
 
-[试用站点调序](https://damienharry.github.io/json-pointer-diff/#stops) · [English](README.md) · [单文件离线版](index.html) · [命令行](#命令行)
+[试用站点调序](https://damienharry.github.io/json-pointer-diff/#stops) · [English](README.md) · [单文件离线版](index.html) · [命令行](#cli)
 
 [![HILL 从 A 数组的第 3 站移到 B 数组的第 1 站，站台和时间也有变化。](docs/route-zh.png)](https://damienharry.github.io/json-pointer-diff/#stops)
 
@@ -32,7 +32,7 @@
 
 每次只对一个指定数组按编号对齐。两边路径都须存在，上层容器的类型须一致。其他数组，包括单条记录中的子数组，仍按位置比较。编号须为稳定、唯一的非空白字符串或安全整数，`1` 和 `"1"` 分开处理。遇到缺失或重复编号会停止并标出位置。更改编号按删除旧记录、添加新记录处理。
 
-## 命令行
+## <a name="cli"></a>命令行
 
 在仓库目录内运行，需要 Node.js 22 或 24，无需安装依赖。
 
