@@ -25,13 +25,17 @@
       <span class="tag" data-t="offline">Local only</span>
     </div>
     <nav class="actions">
+      <button id="try-c" class="primary" aria-controls="rehearsal" aria-expanded="false">Check a newer file</button>
+      <button id="drift-demo" data-r="drift" hidden>Same old value</button>
+      <button id="collision-demo" data-r="collision" hidden>Conflicting update</button>
+      <button id="clear-three" data-r="clear" hidden>Clear three inputs</button>
       <button id="stops" class="soft" data-t="stops">Try a reordered route</button>
       <button id="example" data-t="basic">Basic example</button>
       <button id="language" lang="zh-CN">中文</button>
     </nav>
   </div>
 </header>
-<main class="wrap layout">
+<main class="wrap layout" id="two-docs">
   <section class="input card">
     <div class="line">
       <h2 data-t="docs">Documents</h2>
@@ -73,7 +77,7 @@
       </div>
       <p id="pos-info" class="hint" data-t="posInfo">Compare each position. If records move, switch to a unique key to follow them.</p>
       <button id="compare" class="primary" data-t="compare">Compare</button>
-      <p id="status" role="status" aria-live="polite"></p>
+      <p id="status" tabindex="-1" role="status" aria-live="polite"></p>
     </div>
   </section>
   <div class="work">
@@ -138,6 +142,9 @@
       <p class="hint" data-t="privacy">Filters affect the view only. All exports except counts include original data. Apply only to the exact starting document.</p>
     </section>
   </div>
+</main>
+<main class="wrap" id="rehearsal" hidden>
+  <!-- REHEARSAL -->
 </main>
 <footer class="wrap line">
   <p data-t="foot">Local processing · No uploads or saved inputs</p>

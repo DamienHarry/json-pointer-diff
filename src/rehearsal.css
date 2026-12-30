@@ -1,0 +1,71 @@
+/* Rehearsal keeps A and B in their own editors so moving between both views
+   cannot replace a working document with a demo or a delayed file read. */
+#rehearsal,#read-three{display:grid;gap:16px}
+#rehearsal{margin-block:18px 28px}
+#rehearsal h2{font-size:clamp(19px,2vw,24px);line-height:1.22;letter-spacing:-.03em}
+nav button[aria-pressed=true],#group-filters button[aria-pressed=true]{border-color:var(--blue-border);color:var(--accent);background:var(--blue)}
+#scenario{margin-top:5px;color:var(--muted)}
+#edit-three{border-top:1px solid var(--line);margin-top:18px;padding-top:7px}
+.three-files,.selectors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.three-files textarea{min-height:174px;tab-size:2;margin-top:8px;display:block}
+.selectors{align-items:end}
+.selectors input{font:14px/1.4 var(--mono);margin-top:5px}
+.selectors label{font-size:14px;font-weight:600}
+#recap:empty{display:none}
+#recap{font-size:14px}
+#replay-error,#refuse{margin-top:14px;color:var(--drop);background:var(--dropbg);padding:12px 15px;border-radius:10px}
+#step-nav button,#group-filters button{font-size:13px;padding:7px 10px}
+.position{font:13px var(--mono);color:var(--muted)}
+#story{margin-top:18px}
+#triggers{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+#breakdown{font-size:13px;color:var(--muted)}
+#replay-export{margin-top:15px}
+#replay-export .toggle button{flex:auto}
+#rehearsal .doc label{display:flex;align-items:center;gap:6px}
+#rehearsal .doc label span:nth-child(2){position:static;clip-path:none}
+#scope-three{margin:13px 0 0}
+#trip-preview{margin-top:14px}
+#trip-preview summary{font-size:14px;cursor:pointer;color:var(--accent);font-weight:600}
+#preview-body{max-height:360px;overflow:auto;white-space:pre-wrap;font:14px/1.6 var(--mono);background:var(--code);padding:14px;border-radius:10px}
+.triad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.address-card{border:1px solid var(--blue-border);border-radius:13px;padding:16px 17px;background:var(--blue);color:var(--accent)}
+.address-card.bad{background:var(--dropbg);border-color:color-mix(in srgb,var(--drop),var(--paper) 68%);color:var(--drop)}
+.address-card.ok{background:var(--addbg);border-color:color-mix(in srgb,var(--add),var(--paper) 68%);color:var(--add)}
+.address-card.conflict{background:var(--editbg);border-color:color-mix(in srgb,var(--edit),var(--paper) 68%);color:var(--edit)}
+.address-card .tagline{font-weight:660;font-size:14px}
+.address-card .tagline code{font:700 14px var(--mono)}
+.address-card .place{display:block;font:700 clamp(22px,2vw,28px)/1.22 var(--mono);letter-spacing:-.04em;margin-top:18px;color:var(--ink);unicode-bidi:isolate}
+.address-card .where{font:14px/1.4 var(--mono);display:block;margin-top:5px;unicode-bidi:isolate}
+.address-card .values{font:600 19px/1.4 var(--mono);display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:22px;color:var(--ink)}
+.address-card .values bdi{background:var(--paper);border-radius:6px;padding:4px 9px;white-space:pre-wrap;overflow-wrap:anywhere}
+.address-card .desc{font-size:14px;margin-top:12px;font-weight:580}
+#story .trail{margin-top:15px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--muted)}
+#story .trail code{font:14px var(--mono);background:var(--code);padding:4px 7px;border-radius:6px;color:var(--ink)}
+#story details summary{color:var(--accent);cursor:pointer}
+#story details{margin-top:13px;font-size:14px}
+#story pre{white-space:pre-wrap;word-break:break-word;font:14px/1.45 var(--mono);max-height:280px;overflow:auto;background:var(--code);border-radius:8px;padding:12px}
+#rehearsal .actions button{overflow-wrap:anywhere}
+@media(max-width:910px){
+  .triad{gap:10px}.address-card{padding:14px}
+  .three-files{grid-template-columns:1fr}
+  .three-files textarea{min-height:120px}
+}
+@media(max-width:770px){
+  .triad{grid-template-columns:1fr}
+  .address-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:6px 14px}
+  .address-card .tagline,.address-card .desc{grid-column:1/-1}
+  .address-card .desc,.address-card .place,.address-card .where,.address-card .values{margin:0}
+  .address-card .values{font-size:16px;justify-content:flex-end;grid-row:2/4;grid-column:2}
+  .address-card .place{font-size:20px}.address-card .where{font-size:13px}
+  .selectors{grid-template-columns:1fr 1fr}.selectors button{grid-column:1/-1}
+  #rehearsal .toggle{max-width:100%;flex-wrap:wrap}
+}
+@media(max-width:410px){
+  #rehearsal .actions{gap:6px}
+  #rehearsal .actions button,.address-card .desc{font-size:13px}
+  .address-card{padding:12px}
+  #rehearsal .toggle{width:100%}
+  #story .trail code{max-width:100%}
+}
+#refuse.nothing{color:var(--add);background:var(--addbg)}
+.side.c{background:var(--editbg);color:var(--edit)}

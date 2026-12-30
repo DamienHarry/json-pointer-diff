@@ -1,0 +1,69 @@
+  <section class="card" id="journal">
+    <div class="line">
+      <div>
+        <h2 data-r="title">Which record will this edit reach?</h2>
+        <p id="scenario"></p>
+      </div>
+      <button class="primary" id="open-three" aria-expanded="false" aria-controls="edit-three" data-r="open">View inputs</button>
+    </div>
+    <div id="edit-three" hidden>
+      <p class="hint" data-r="explain">A and B need the same ordered IDs. C can change order or membership. Keep the edits in the selected records. Nested arrays are compared as whole fields.</p>
+      <div class="three-files" id="input-row"></div>
+      <div class="selectors">
+        <label><span data-r="array">Array path</span><input id="root-three" spellcheck="false" autocomplete="off" placeholder="/stops"></label>
+        <label><span data-r="id">Key in record</span><input id="key-three" spellcheck="false" autocomplete="off" placeholder="/id"></label>
+        <button id="rehearse" class="primary" data-r="review">Check on C</button>
+      </div>
+      <p class="hint" data-r="retention"></p>
+      <p class="hint" data-r="limits">UTF-8, up to 4 MiB per file. Leave the array path empty for a root array. Selectors must follow object properties.</p>
+    </div>
+    <p class="hint" id="recap" role="status"></p>
+    <div id="replay-error" role="alert" hidden></div>
+  </section>
+
+  <section id="read-three" hidden>
+    <div id="replay-summary" class="card">
+      <div class="line">
+        <h2 id="outcome"></h2>
+        <div class="actions" id="step-nav">
+          <button id="step-prev" data-r="prev">Previous</button>
+          <span class="position" id="step-count"></span>
+          <button id="step-next" data-r="next">Next</button>
+        </div>
+      </div>
+      <div id="story" aria-live="polite"></div>
+      <div class="line" id="triggers">
+        <span id="breakdown"></span>
+        <div class="actions" id="group-filters">
+          <button id="all-three" data-r="all">All edits</button>
+          <button id="wrong-three" data-r="wrong">Wrong record</button>
+          <button id="blocked-three" data-r="blocked">Conflicts</button>
+        </div>
+      </div>
+    </div>
+    <section class="card" id="replay-save">
+      <div class="line">
+        <h2 data-r="save">Download for C</h2>
+        <button id="save-summary" data-r="summary">Counts only</button>
+      </div>
+      <p id="refuse" hidden></p>
+      <div id="replay-export">
+        <div class="line">
+          <div class="toggle">
+            <button id="check-whole" data-r="whole">Full document</button>
+            <button id="check-fields" data-r="fields">IDs and fields</button>
+          </div>
+          <div class="actions">
+            <button class="primary" id="save-replay" data-r="patch">Patch C</button>
+            <button id="save-reverse" data-r="undo">Undo</button>
+            <button id="save-copy" data-r="copy">Updated copy</button>
+          </div>
+        </div>
+        <p class="hint" id="scope-three"></p>
+        <details id="trip-preview">
+          <summary id="preview-title"></summary>
+          <pre id="preview-body" tabindex="0"></pre>
+        </details>
+      </div>
+    </section>
+  </section>

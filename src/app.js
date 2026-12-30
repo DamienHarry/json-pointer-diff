@@ -25,12 +25,15 @@ const names = {
 };
 const size = 100, chunk = 10;
 const outputs = ["patch","undo","export","counts"];
-let chinese = navigator.language.toLowerCase().startsWith("zh");
+let chinese = /-zh$/.test(location.hash) ||
+  (!/-en$/.test(location.hash) && navigator.language.toLowerCase().startsWith("zh"));
 let active = null, keyed = false, sample = false, focus = null;
 let page = 0, cmdPage = 0, lookupPage = 0, reverse = false;
 let problem = null;
 const reads = {before:0,after:0};
 const pending = new Set();
+// The three-file view registers a reset after this view is initialized.
+let pairChanged = () => {};
 const tx = (en,cn) => chinese ? cn : en;
 const textID = r => JSON.stringify(r.id);
 const kind = r => r.from === null ? "added" : r.to === null ? "removed" : r.moved ? "moved" : "stay";
@@ -286,6 +289,7 @@ function compare() {
   redraw();
 }
 function mode(value) {
+  if (keyed !== value) pairChanged();
   keyed=value;
   press($("keyed"),keyed);press($("positional"),!keyed);
   $("key-form").hidden=!keyed;$("pos-info").hidden=keyed;
@@ -294,6 +298,7 @@ function cancelReads() {
   reads.before++;reads.after++;pending.clear();
 }
 function clean() {
+  pairChanged();
   cancelReads(); sample=false;
   $("before").value=$("after").value=$("query").value=$("array").value="";
   $("key").value="/id";$("guard").checked=false;
@@ -320,6 +325,7 @@ function refresh() {
 async function load(id,files) {
   if (!files?.length) return;
   if (sample) clean();
+  else pairChanged();
   const ticket=++reads[id];
   pending.add(id); $(id).value=""; $("query").value="";
   invalidate();
@@ -353,7 +359,7 @@ for(const id of ["before","after"]) {
     const files=Array.from(pick.files);
     pick.value="";load(id,files);
   };
-  $(id).oninput=()=>{reads[id]++;pending.delete(id);sample=false;invalidate();};
+  $(id).oninput=()=>{pairChanged();reads[id]++;pending.delete(id);sample=false;invalidate();};
   $(id).ondragover=e=>{e.preventDefault();$(id).classList.add("over");};
   $(id).ondragleave=()=>$(id).classList.remove("over");
   $(id).ondrop=e=>{
@@ -362,7 +368,7 @@ for(const id of ["before","after"]) {
   };
 }
 for (const id of ["array","key"]) {
-  $(id).oninput=invalidate;
+  $(id).oninput=()=>{pairChanged();invalidate();};
   $(id).onkeydown=e=>{if(e.key==="Enter" && !e.isComposing)compare();};
 }
 for (const id of outputs) $(id).onclick=()=>download(id);
@@ -372,12 +378,12 @@ $("all").onclick=()=>{
 };
 $("positional").onclick=()=>{mode(false);$("query").value="";refresh();};
 $("keyed").onclick=()=>{mode(true);$("query").value="";refresh();};
-$("stops").onclick=()=>example(true);
-$("example").onclick=()=>example(false);
-$("language").onclick=()=>{chinese=!chinese;language();redraw(true);};
+$("stops").onclick=()=>{trial.close();example(true);};
+$("example").onclick=()=>{trial.close();example(false);};
+$("language").onclick=()=>{chinese=!chinese;language();redraw(true);trial.translate();};
 $("compare").onclick=compare;
 $("swap").onclick=()=>{
-  cancelReads();
+  pairChanged();cancelReads();
   [$("before").value,$("after").value]=[$("after").value,$("before").value];
   $("query").value="";
   refresh();
@@ -395,4 +401,4 @@ $("cmd-next").onclick=()=>{cmdPage++;sequence();};
 document.addEventListener("dragover",e=>e.preventDefault());
 document.addEventListener("drop",e=>e.preventDefault());
 language();
-example(location.hash!=="#basic");
+example(!/^#basic(?:-(?:zh|en))?$/.test(location.hash));

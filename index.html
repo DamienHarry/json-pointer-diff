@@ -178,6 +178,77 @@ footer{padding-bottom:30px}
   .wire{stroke:CanvasText}.wire.moved{stroke:Highlight;stroke-dasharray:5 2}
   button[aria-pressed=true]{outline:2px solid Highlight}
 }
+/* Rehearsal keeps A and B in their own editors so moving between both views
+   cannot replace a working document with a demo or a delayed file read. */
+#rehearsal,#read-three{display:grid;gap:16px}
+#rehearsal{margin-block:18px 28px}
+#rehearsal h2{font-size:clamp(19px,2vw,24px);line-height:1.22;letter-spacing:-.03em}
+nav button[aria-pressed=true],#group-filters button[aria-pressed=true]{border-color:var(--blue-border);color:var(--accent);background:var(--blue)}
+#scenario{margin-top:5px;color:var(--muted)}
+#edit-three{border-top:1px solid var(--line);margin-top:18px;padding-top:7px}
+.three-files,.selectors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.three-files textarea{min-height:174px;tab-size:2;margin-top:8px;display:block}
+.selectors{align-items:end}
+.selectors input{font:14px/1.4 var(--mono);margin-top:5px}
+.selectors label{font-size:14px;font-weight:600}
+#recap:empty{display:none}
+#recap{font-size:14px}
+#replay-error,#refuse{margin-top:14px;color:var(--drop);background:var(--dropbg);padding:12px 15px;border-radius:10px}
+#step-nav button,#group-filters button{font-size:13px;padding:7px 10px}
+.position{font:13px var(--mono);color:var(--muted)}
+#story{margin-top:18px}
+#triggers{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+#breakdown{font-size:13px;color:var(--muted)}
+#replay-export{margin-top:15px}
+#replay-export .toggle button{flex:auto}
+#rehearsal .doc label{display:flex;align-items:center;gap:6px}
+#rehearsal .doc label span:nth-child(2){position:static;clip-path:none}
+#scope-three{margin:13px 0 0}
+#trip-preview{margin-top:14px}
+#trip-preview summary{font-size:14px;cursor:pointer;color:var(--accent);font-weight:600}
+#preview-body{max-height:360px;overflow:auto;white-space:pre-wrap;font:14px/1.6 var(--mono);background:var(--code);padding:14px;border-radius:10px}
+.triad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.address-card{border:1px solid var(--blue-border);border-radius:13px;padding:16px 17px;background:var(--blue);color:var(--accent)}
+.address-card.bad{background:var(--dropbg);border-color:color-mix(in srgb,var(--drop),var(--paper) 68%);color:var(--drop)}
+.address-card.ok{background:var(--addbg);border-color:color-mix(in srgb,var(--add),var(--paper) 68%);color:var(--add)}
+.address-card.conflict{background:var(--editbg);border-color:color-mix(in srgb,var(--edit),var(--paper) 68%);color:var(--edit)}
+.address-card .tagline{font-weight:660;font-size:14px}
+.address-card .tagline code{font:700 14px var(--mono)}
+.address-card .place{display:block;font:700 clamp(22px,2vw,28px)/1.22 var(--mono);letter-spacing:-.04em;margin-top:18px;color:var(--ink);unicode-bidi:isolate}
+.address-card .where{font:14px/1.4 var(--mono);display:block;margin-top:5px;unicode-bidi:isolate}
+.address-card .values{font:600 19px/1.4 var(--mono);display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:22px;color:var(--ink)}
+.address-card .values bdi{background:var(--paper);border-radius:6px;padding:4px 9px;white-space:pre-wrap;overflow-wrap:anywhere}
+.address-card .desc{font-size:14px;margin-top:12px;font-weight:580}
+#story .trail{margin-top:15px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--muted)}
+#story .trail code{font:14px var(--mono);background:var(--code);padding:4px 7px;border-radius:6px;color:var(--ink)}
+#story details summary{color:var(--accent);cursor:pointer}
+#story details{margin-top:13px;font-size:14px}
+#story pre{white-space:pre-wrap;word-break:break-word;font:14px/1.45 var(--mono);max-height:280px;overflow:auto;background:var(--code);border-radius:8px;padding:12px}
+#rehearsal .actions button{overflow-wrap:anywhere}
+@media(max-width:910px){
+  .triad{gap:10px}.address-card{padding:14px}
+  .three-files{grid-template-columns:1fr}
+  .three-files textarea{min-height:120px}
+}
+@media(max-width:770px){
+  .triad{grid-template-columns:1fr}
+  .address-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:6px 14px}
+  .address-card .tagline,.address-card .desc{grid-column:1/-1}
+  .address-card .desc,.address-card .place,.address-card .where,.address-card .values{margin:0}
+  .address-card .values{font-size:16px;justify-content:flex-end;grid-row:2/4;grid-column:2}
+  .address-card .place{font-size:20px}.address-card .where{font-size:13px}
+  .selectors{grid-template-columns:1fr 1fr}.selectors button{grid-column:1/-1}
+  #rehearsal .toggle{max-width:100%;flex-wrap:wrap}
+}
+@media(max-width:410px){
+  #rehearsal .actions{gap:6px}
+  #rehearsal .actions button,.address-card .desc{font-size:13px}
+  .address-card{padding:12px}
+  #rehearsal .toggle{width:100%}
+  #story .trail code{max-width:100%}
+}
+#refuse.nothing{color:var(--add);background:var(--addbg)}
+.side.c{background:var(--editbg);color:var(--edit)}
   </style>
 </head>
 <body>
@@ -193,13 +264,17 @@ footer{padding-bottom:30px}
       <span class="tag" data-t="offline">Local only</span>
     </div>
     <nav class="actions">
+      <button id="try-c" class="primary" aria-controls="rehearsal" aria-expanded="false">Check a newer file</button>
+      <button id="drift-demo" data-r="drift" hidden>Same old value</button>
+      <button id="collision-demo" data-r="collision" hidden>Conflicting update</button>
+      <button id="clear-three" data-r="clear" hidden>Clear three inputs</button>
       <button id="stops" class="soft" data-t="stops">Try a reordered route</button>
       <button id="example" data-t="basic">Basic example</button>
       <button id="language" lang="zh-CN">中文</button>
     </nav>
   </div>
 </header>
-<main class="wrap layout">
+<main class="wrap layout" id="two-docs">
   <section class="input card">
     <div class="line">
       <h2 data-t="docs">Documents</h2>
@@ -241,7 +316,7 @@ footer{padding-bottom:30px}
       </div>
       <p id="pos-info" class="hint" data-t="posInfo">Compare each position. If records move, switch to a unique key to follow them.</p>
       <button id="compare" class="primary" data-t="compare">Compare</button>
-      <p id="status" role="status" aria-live="polite"></p>
+      <p id="status" tabindex="-1" role="status" aria-live="polite"></p>
     </div>
   </section>
   <div class="work">
@@ -306,6 +381,77 @@ footer{padding-bottom:30px}
       <p class="hint" data-t="privacy">Filters affect the view only. All exports except counts include original data. Apply only to the exact starting document.</p>
     </section>
   </div>
+</main>
+<main class="wrap" id="rehearsal" hidden>
+    <section class="card" id="journal">
+    <div class="line">
+      <div>
+        <h2 data-r="title">Which record will this edit reach?</h2>
+        <p id="scenario"></p>
+      </div>
+      <button class="primary" id="open-three" aria-expanded="false" aria-controls="edit-three" data-r="open">View inputs</button>
+    </div>
+    <div id="edit-three" hidden>
+      <p class="hint" data-r="explain">A and B need the same ordered IDs. C can change order or membership. Keep the edits in the selected records. Nested arrays are compared as whole fields.</p>
+      <div class="three-files" id="input-row"></div>
+      <div class="selectors">
+        <label><span data-r="array">Array path</span><input id="root-three" spellcheck="false" autocomplete="off" placeholder="/stops"></label>
+        <label><span data-r="id">Key in record</span><input id="key-three" spellcheck="false" autocomplete="off" placeholder="/id"></label>
+        <button id="rehearse" class="primary" data-r="review">Check on C</button>
+      </div>
+      <p class="hint" data-r="retention"></p>
+      <p class="hint" data-r="limits">UTF-8, up to 4 MiB per file. Leave the array path empty for a root array. Selectors must follow object properties.</p>
+    </div>
+    <p class="hint" id="recap" role="status"></p>
+    <div id="replay-error" role="alert" hidden></div>
+  </section>
+
+  <section id="read-three" hidden>
+    <div id="replay-summary" class="card">
+      <div class="line">
+        <h2 id="outcome"></h2>
+        <div class="actions" id="step-nav">
+          <button id="step-prev" data-r="prev">Previous</button>
+          <span class="position" id="step-count"></span>
+          <button id="step-next" data-r="next">Next</button>
+        </div>
+      </div>
+      <div id="story" aria-live="polite"></div>
+      <div class="line" id="triggers">
+        <span id="breakdown"></span>
+        <div class="actions" id="group-filters">
+          <button id="all-three" data-r="all">All edits</button>
+          <button id="wrong-three" data-r="wrong">Wrong record</button>
+          <button id="blocked-three" data-r="blocked">Conflicts</button>
+        </div>
+      </div>
+    </div>
+    <section class="card" id="replay-save">
+      <div class="line">
+        <h2 data-r="save">Download for C</h2>
+        <button id="save-summary" data-r="summary">Counts only</button>
+      </div>
+      <p id="refuse" hidden></p>
+      <div id="replay-export">
+        <div class="line">
+          <div class="toggle">
+            <button id="check-whole" data-r="whole">Full document</button>
+            <button id="check-fields" data-r="fields">IDs and fields</button>
+          </div>
+          <div class="actions">
+            <button class="primary" id="save-replay" data-r="patch">Patch C</button>
+            <button id="save-reverse" data-r="undo">Undo</button>
+            <button id="save-copy" data-r="copy">Updated copy</button>
+          </div>
+        </div>
+        <p class="hint" id="scope-three"></p>
+        <details id="trip-preview">
+          <summary id="preview-title"></summary>
+          <pre id="preview-body" tabindex="0"></pre>
+        </details>
+      </div>
+    </section>
+  </section>
 </main>
 <footer class="wrap line">
   <p data-t="foot">Local processing · No uploads or saved inputs</p>
@@ -806,6 +952,7 @@ const Replay = (({pointer: {parts, token, isRecord, keysOf, fail, budget}}) => {
 if (typeof module === "object" && module.exports) module.exports = Replay;
 
 const STOPS = ["{\n  \"stops\": [\n    {\"id\":\"PIER\",\"bay\":2,\"time\":\"08:10\"},\n    {\"id\":\"MILL\",\"bay\":1,\"time\":\"08:18\"},\n    {\"id\":\"HILL\",\"bay\":3,\"time\":\"08:26\"},\n    {\"id\":\"LAKE\",\"bay\":4,\"time\":\"08:35\"},\n    {\"id\":\"WEST\",\"bay\":2,\"time\":\"08:44\"}\n  ]\n}","{\n  \"stops\": [\n    {\"id\":\"HILL\",\"bay\":5,\"time\":\"08:03\"},\n    {\"id\":\"PIER\",\"bay\":2,\"time\":\"08:10\"},\n    {\"id\":\"MILL\",\"bay\":1,\"time\":\"08:18\"},\n    {\"id\":\"PARK\",\"bay\":6,\"time\":\"08:39\"},\n    {\"id\":\"WEST\",\"bay\":2,\"time\":\"08:44\"}\n  ]\n}"];
+const NEWER = ["{\n  \"stops\": [\n    {\"id\":\"PIER\",\"bay\":2,\"time\":\"08:10\"},\n    {\"id\":\"MILL\",\"bay\":1,\"time\":\"08:18\"},\n    {\"id\":\"HILL\",\"bay\":5,\"time\":\"08:26\"},\n    {\"id\":\"LAKE\",\"bay\":4,\"time\":\"08:35\"},\n    {\"id\":\"WEST\",\"bay\":2,\"time\":\"08:44\"}\n  ]\n}","{\n  \"stops\": [\n    {\"id\":\"HILL\",\"bay\":3,\"time\":\"08:03\"},\n    {\"id\":\"PIER\",\"bay\":2,\"time\":\"08:10\"},\n    {\"id\":\"PARK\",\"bay\":3,\"time\":\"08:14\"},\n    {\"id\":\"MILL\",\"bay\":1,\"time\":\"08:18\"},\n    {\"id\":\"WEST\",\"bay\":2,\"time\":\"08:44\"}\n  ]\n}","{\n  \"stops\": [\n    {\"id\":\"HILL\",\"bay\":6,\"time\":\"08:03\"},\n    {\"id\":\"PIER\",\"bay\":2,\"time\":\"08:10\"},\n    {\"id\":\"PARK\",\"bay\":3,\"time\":\"08:14\"},\n    {\"id\":\"MILL\",\"bay\":1,\"time\":\"08:18\"},\n    {\"id\":\"WEST\",\"bay\":2,\"time\":\"08:44\"}\n  ]\n}"];
 "use strict";
 const $ = id => document.getElementById(id);
 const zh = {
@@ -833,12 +980,15 @@ const names = {
 };
 const size = 100, chunk = 10;
 const outputs = ["patch","undo","export","counts"];
-let chinese = navigator.language.toLowerCase().startsWith("zh");
+let chinese = /-zh$/.test(location.hash) ||
+  (!/-en$/.test(location.hash) && navigator.language.toLowerCase().startsWith("zh"));
 let active = null, keyed = false, sample = false, focus = null;
 let page = 0, cmdPage = 0, lookupPage = 0, reverse = false;
 let problem = null;
 const reads = {before:0,after:0};
 const pending = new Set();
+// The three-file view registers a reset after this view is initialized.
+let pairChanged = () => {};
 const tx = (en,cn) => chinese ? cn : en;
 const textID = r => JSON.stringify(r.id);
 const kind = r => r.from === null ? "added" : r.to === null ? "removed" : r.moved ? "moved" : "stay";
@@ -1094,6 +1244,7 @@ function compare() {
   redraw();
 }
 function mode(value) {
+  if (keyed !== value) pairChanged();
   keyed=value;
   press($("keyed"),keyed);press($("positional"),!keyed);
   $("key-form").hidden=!keyed;$("pos-info").hidden=keyed;
@@ -1102,6 +1253,7 @@ function cancelReads() {
   reads.before++;reads.after++;pending.clear();
 }
 function clean() {
+  pairChanged();
   cancelReads(); sample=false;
   $("before").value=$("after").value=$("query").value=$("array").value="";
   $("key").value="/id";$("guard").checked=false;
@@ -1128,6 +1280,7 @@ function refresh() {
 async function load(id,files) {
   if (!files?.length) return;
   if (sample) clean();
+  else pairChanged();
   const ticket=++reads[id];
   pending.add(id); $(id).value=""; $("query").value="";
   invalidate();
@@ -1161,7 +1314,7 @@ for(const id of ["before","after"]) {
     const files=Array.from(pick.files);
     pick.value="";load(id,files);
   };
-  $(id).oninput=()=>{reads[id]++;pending.delete(id);sample=false;invalidate();};
+  $(id).oninput=()=>{pairChanged();reads[id]++;pending.delete(id);sample=false;invalidate();};
   $(id).ondragover=e=>{e.preventDefault();$(id).classList.add("over");};
   $(id).ondragleave=()=>$(id).classList.remove("over");
   $(id).ondrop=e=>{
@@ -1170,7 +1323,7 @@ for(const id of ["before","after"]) {
   };
 }
 for (const id of ["array","key"]) {
-  $(id).oninput=invalidate;
+  $(id).oninput=()=>{pairChanged();invalidate();};
   $(id).onkeydown=e=>{if(e.key==="Enter" && !e.isComposing)compare();};
 }
 for (const id of outputs) $(id).onclick=()=>download(id);
@@ -1180,12 +1333,12 @@ $("all").onclick=()=>{
 };
 $("positional").onclick=()=>{mode(false);$("query").value="";refresh();};
 $("keyed").onclick=()=>{mode(true);$("query").value="";refresh();};
-$("stops").onclick=()=>example(true);
-$("example").onclick=()=>example(false);
-$("language").onclick=()=>{chinese=!chinese;language();redraw(true);};
+$("stops").onclick=()=>{trial.close();example(true);};
+$("example").onclick=()=>{trial.close();example(false);};
+$("language").onclick=()=>{chinese=!chinese;language();redraw(true);trial.translate();};
 $("compare").onclick=compare;
 $("swap").onclick=()=>{
-  cancelReads();
+  pairChanged();cancelReads();
   [$("before").value,$("after").value]=[$("after").value,$("before").value];
   $("query").value="";
   refresh();
@@ -1203,7 +1356,419 @@ $("cmd-next").onclick=()=>{cmdPage++;sequence();};
 document.addEventListener("dragover",e=>e.preventDefault());
 document.addEventListener("drop",e=>e.preventDefault());
 language();
-example(location.hash!=="#basic");
+example(!/^#basic(?:-(?:zh|en))?$/.test(location.hash));
+
+"use strict";
+
+const trial = (() => {
+  const sides = ["a", "b", "c"], tickets = {a:0,b:0,c:0}, waiting = new Set();
+  const text = {
+    drift:["Same old value","旧值相同"], collision:["Conflicting update","改动冲突"],
+    clear:["Clear three inputs","清空三份输入"], title:["Which record will this edit reach?","改动会落在哪条记录上？"],
+    open:["View inputs","查看输入"], close:["Hide inputs","折叠输入"],
+    explain:["Keep the same IDs in the same order in A and B. C can change order or membership. Edit only the selected records. A nested array counts as one field.",
+             "A、B 的编号和顺序须一致。C 可以增删记录或调序。请只修改所选记录中的字段。嵌套数组作为整个字段处理。"],
+    array:["Array path","数组路径"],id:["Key in record","记录内的编号"],review:["Check on C","在 C 中核对"],
+    limits:["Paste or drop one UTF-8 JSON file per box, up to 4 MiB each. Leave the array path empty for a root array. Use only object properties in selectors.",
+            "可粘贴 JSON 或将 UTF-8 文件拖入对应输入框，每份最多 4 MiB。根数组的路径留空。路径中只可经过对象属性。"],
+    retention:["These are separate copies. You can switch back and forth until you change the original pair or its matching rules.",
+               "这里使用独立副本。可以来回切换，直到更改原来两份输入或匹配规则。"],
+    prev:["Previous","上一处"], next:["Next","下一处"], all:["All edits","全部改动"],
+    wrong:["Wrong record","指向别处"], blocked:["Conflicts","有冲突"],
+    save:["Downloads for C","下载适用于 C 的文件"], summary:["Counts only","仅统计"],
+    whole:["Full document","校验整份文档"], fields:["IDs and fields","校验编号和字段"],
+    patch:["Download patch","下载补丁"],undo:["Undo patch","撤销补丁"],copy:["Updated copy","修改后副本"],
+    a:["Original","原文件"],b:["Proposed edit","计划修改"],c:["Current file","现有文件"],
+    conflict:["Changed by both","两边都改了"], parent:["Parent changed","上层结构已变"],
+    missing:["Record missing","记录缺失"], ready:["Ready","可以更新"],already:["Already applied","已是新值"]
+  };
+  const t = key => tx(...text[key]);
+  let demo = "", expanded = false, plan = null, error = null, saveError = null;
+  let pageIndex = 0, visible = [], scope = "document", loaded = false;
+  const input = key => $("file-"+key);
+  const set = (id,value) => {$(id).textContent=value;};
+  const details = $("trip-preview");
+  const current = () => !$("rehearsal").hidden;
+  function openEditor(open) {
+    expanded = open;
+    $("edit-three").hidden = !open;
+    $("open-three").setAttribute("aria-expanded",String(open));
+    set("open-three",t(open?"close":"open"));
+  }
+
+  function cancel() {
+    for (const key of sides) tickets[key]++;
+    waiting.clear();
+  }
+  function invalidate() {
+    plan = error = saveError = null;
+    pageIndex = 0;
+    visible = [];
+    details.open = false;
+    $("story").replaceChildren();
+    set("preview-body","");
+    set("outcome","");
+    set("breakdown","");
+    set("scope-three","");
+    $("read-three").hidden = true;
+    set("recap",waiting.size ? tx("Reading files…","读取中…") :
+      tx("Check on C to refresh the result.","点击「在 C 中核对」查看新结果。"));
+    warn(null);
+  }
+  function warn(e) {
+    $("replay-error").hidden = !e;
+    set("replay-error",e ? tx(e.message,e.zh || e.message) : "");
+  }
+  function scenario() {
+    set("scenario", demo==="drift" ?
+      tx("Move HILL from bay 3 to bay 5. The route changed since your edit.",
+         "你把 HILL 从 3 号站台改到 5 号。准备合并时，站点顺序已经变了。") :
+      demo==="collision" ?
+      tx("You requested bay 5. A colleague has already moved HILL to bay 6.",
+         "计划把 HILL 改到 5 号站台。同事已经把它调到了 6 号。") :
+      tx("Check the field edits from A → B against the IDs and values in C. Nothing is applied to your files.",
+         "用 C 的编号和字段值核对 A → B 的改动。原文件保持不变。"));
+    for (const name of ["drift","collision"]) press($(name+"-demo"),demo===name);
+  }
+  function markEdit() {
+    demo = ""; scope = "document"; scenario(); invalidate();
+  }
+  function clear() {
+    cancel();
+    for (const key of sides) {
+      input(key).value="";
+      $("pick-three-"+key).value="";
+      input(key).classList.remove("over");
+    }
+    $("root-three").value="";
+    $("key-three").value="/id";
+    markEdit();
+    openEditor(true);
+  }
+  function check() {
+    invalidate();
+    if (waiting.size) return;
+    try {
+      const values = sides.map(key => Diff.parseDoc(input(key).value,key.toUpperCase()));
+      plan = Replay.inspect(...values,{array:$("root-three").value, key:$("key-three").value});
+    } catch(e) {
+      error=e; warn(e); set("recap",""); openEditor(true); return;
+    }
+    choose("all");
+  }
+  function showSample(name) {
+    clear(); demo=name;
+    input("a").value=STOPS[0]; input("b").value=NEWER[0];
+    input("c").value=NEWER[name==="collision" ? 2 : 1];
+    $("root-three").value="/stops";
+    scenario(); openEditor(false); check();
+  }
+  async function file(key, files) {
+    if (!files.length) return;
+    if (demo) clear();
+    const ticket=++tickets[key];
+    waiting.add(key);
+    input(key).value="";
+    markEdit();
+    try {
+      if (files.length!==1 || files[0].size>Diff.MAX_INPUT) throw Error();
+      const data = new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(await files[0].arrayBuffer());
+      if (ticket!==tickets[key]) return;
+      input(key).value=data;
+      waiting.delete(key);
+      if (!waiting.size && sides.every(k=>input(k).value.trim())) check();
+      else if (!waiting.size) translate();
+    } catch {
+      if (ticket!==tickets[key]) return;
+      waiting.delete(key);
+      error={message:key.toUpperCase()+" · Choose one UTF-8 JSON file up to 4 MiB.",
+             zh:key.toUpperCase()+" · 请选择一份不超过 4 MiB 的 UTF-8 JSON 文件。"};
+      warn(error);
+      set("recap","");
+    }
+  }
+
+  // Always show strings as JSON literals outside the fictional route.
+  // Escape invisible direction controls and isolate literals from surrounding text.
+  const quote = s => s.replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/gi,
+    ch=>"\\u"+ch.charCodeAt(0).toString(16).padStart(4,"0"));
+  function word(value, full=false) {
+    if (value===undefined) return tx("absent","无此字段");
+    const out=quote(JSON.stringify(value));
+    return full ? out : shorten(out,50);
+  }
+  function shorten(s,n) {
+    if (s.length<=n) return s;
+    const cut=s.charCodeAt(n-1);
+    return s.slice(0,n-Number(cut>=0xd800&&cut<=0xdbff))+"…";
+  }
+  function card(label, index, id, address, values, caption, hue) {
+    const box=make("section","address-card "+hue);
+    const top=make("div","line tagline");
+    top.append(make("h3","",label), make("code","",index));
+    const displayed = id===undefined ? "—" : demo ? String(id) : shorten(word(id),26);
+    const area=make("div","values");
+    for(const [i,v] of values.entries()) {
+      if(i)area.append(make("span","","→"));
+      area.append(make("bdi","",v));
+    }
+    box.append(top,make("bdi","place",displayed),make("bdi","where",address===null?"—":shorten(quote(address),75)),
+               area,make("p","desc",caption));
+    return box;
+  }
+  function exact(row) {
+    const view=make("details");
+    const title=make("summary","",tx("View full paths and values","查看完整路径与数值"));
+    const raw=make("pre");
+    raw.tabIndex=0;
+    view.append(title,raw);
+    view.ontoggle=()=>{
+      if (!view.open) { raw.textContent=""; return; }
+      const info={
+        id:row.id,requested:{path:row.beforePath,before:row.before,after:row.after},
+        oldAddressInC:{id:row.slotId,parentPresent:row.direct.parent,value:row.direct.value},
+        matchedInC:{path:row.path,parentPresent:row.target.parent,value:row.target.value}
+      };
+      // Indenting a wide array inside a deep object can expand a small
+      // input by hundreds of megabytes. Keep large examples compact.
+      const compact=JSON.stringify(info);
+      raw.textContent=quote(compact.length>12000 ? compact : JSON.stringify(info,null,2));
+    };
+    return view;
+  }
+
+  function drawRow() {
+    const story=$("story");
+    story.replaceChildren();
+    const row=visible[pageIndex];
+    $("step-prev").disabled=pageIndex<=0;
+    $("step-next").disabled=pageIndex+1>=visible.length;
+    $("step-nav").hidden=visible.length<2;
+    set("step-count", (pageIndex+1)+" / "+visible.length);
+    if (!row) {
+      set("outcome",tx("No field edits to replay","没有需要带到 C 的改动"));
+      story.append(make("p","hint",tx("A and B have the same JSON values. A separate change in C is left alone.",
+                                         "A、B 的 JSON 值相同。C 独有的修改保持原样。")));
+      return;
+    }
+    const missed=row.oldSlot==="wrong", oldCheck=missed&&row.oldValuePass;
+    set("outcome",oldCheck ? tx("The value matches. The ID doesn't.","旧值相同，编号却不同。") :
+      missed ? tx("This position belongs to a different ID","原位置已经换了记录") :
+      row.oldSlot==="absent" ? tx("The original position no longer exists","原位置已不存在") :
+      tx("Check the field on the same record","核对同一记录上的字段"));
+    const orig=card(tx("Your edit","计划修改"),"A["+row.from+"] → B["+row.from+"]",row.id,
+      row.beforePath,[word(row.before),word(row.after)],tx("Requested change","这条记录的预期改动"),"");
+    const oldNote=oldCheck ? tx("Testing the old value alone would pass.","仅校验原值会通过，却会改错记录。") :
+      missed ? tx("The old address points to a different record.","旧路径指向另一条记录。") :
+      row.oldSlot==="absent" ? tx("No record at this index.","这个位置已没有记录。") :
+      tx("This index still holds the same ID.","这个位置仍是同一条记录。");
+    const direct=card(tx("Old position","沿用原位置"),"C["+row.from+"]",row.slotId,row.beforePath,
+      [row.direct.parent?word(row.direct.value):"—"],oldNote,row.oldSlot==="same"?"":"bad");
+    const targetValues=row.target.parent?[word(row.target.value)]:["—"];
+    if (row.status==="ready") targetValues.push(word(row.after));
+    const lastNote={
+      ready:tx("Change only this field.","只在这里更新这个字段。"),
+      already:tx("The new value is already here. Skip this edit.","已是目标值，跳过这处修改。"),
+      missing:tx("No matching ID in C. Stop here.","C 中找不到此编号，停止写出。"),
+      conflict:tx("Both edits touch this field. No automatic choice.","同一字段出现两种改法，需人工核对。"),
+      parent:tx("A parent object is missing or has changed type.","上层对象已缺失或类型改变。")
+    }[row.status];
+    const target=card(tx("Follow the ID","按编号查找"),row.to===null?"C[—]":"C["+row.to+"]",
+      row.to===null?undefined:row.id,row.path,targetValues,lastNote,
+      row.status==="ready"||row.status==="already"?"ok":"conflict");
+    const cards=make("div","triad");
+    cards.append(orig,direct,target);
+    const trail=make("div","trail");
+    trail.append(make("strong","",t(row.status)));
+    if (demo) {
+      trail.append(make("span","", demo==="drift" ?
+        tx("HILL keeps its new time of 08:03. PARK stays at bay 3.",
+           "HILL 的新时刻 08:03 保留，PARK 仍在 3 号站台。") :
+        tx("HILL is already at bay 6. Review the change before updating the route.",
+           "HILL 已在 6 号站台，更新线路前请先核对这处冲突。")));
+    } else {
+      trail.append(make("code","",shorten(quote($("key-three").value),55)),
+                   make("code","",shorten(quote(row.field),75)));
+    }
+    story.append(cards,trail,exact(row));
+  }
+
+  function choose(key) {
+    if (!plan) return;
+    const {rows,stats:s}=plan;
+    visible=key==="all" ? rows : key==="wrong" ? rows.filter(row=>row.oldSlot==="wrong") :
+      rows.filter(row=>!["ready","already"].includes(row.status));
+    pageIndex=0;
+    $("wrong-three").disabled=!s.wrongRecord;
+    $("blocked-three").disabled=!s.blocked;
+    for (const k of ["all","wrong","blocked"]) press($(k+"-three"),key===k);
+    draw();
+  }
+  function patch() { return plan.operations({scope}); }
+  function paintPreview() {
+    set("preview-body","");
+    if (!details.open || !plan || plan.stats.blocked || !plan.stats.ready) return;
+    try {
+      const ops=patch();
+      const rows=ops.slice(0,8).map(op=>shorten(quote(JSON.stringify(op)),1000));
+      if(ops.length>8)rows.push("…");
+      set("preview-body",rows.join("\n"));
+    } catch(e) {saveError=e;warn(e);}
+  }
+  function exportsPanel() {
+    const s=plan.stats;
+    $("replay-export").hidden=s.blocked || !s.ready;
+    $("refuse").hidden=!$("replay-export").hidden;
+    $("save-replay").disabled=$("save-reverse").disabled=$("save-copy").disabled=s.blocked || !s.ready;
+    if (s.blocked || !s.ready) {
+      set("refuse",s.blocked ?
+        tx("Resolve all conflicts before exporting. No partial patch, undo or copy is available.",
+           "请先处理所有冲突。为避免只更新一部分，未生成补丁、撤销或副本。") :
+        tx("No writes needed. C already contains every requested change.","无需写入。C 已包含全部计划修改。"));
+      $("refuse").className=s.blocked?"":"nothing";
+      details.open=false;
+      return;
+    }
+    press($("check-whole"),scope==="document");press($("check-fields"),scope==="fields");
+    set("scope-three",scope==="document" ?
+      tx("Both patches include their entire starting document, even unrelated fields. The copy contains all current data. Only the counts omit original text.",
+         "两种补丁都包含各自完整的起始文档，包括无关字段。副本也会保留所有当前数据。仅统计不含原文。") :
+      tx("Test IDs and old values before writing. An absent field requires testing its parent, including siblings. Check that C still has the same structure and unique IDs. Only the counts omit original text.",
+         "先检查对应编号和旧值。新增属性须校验上层对象，可能带上其他字段。请自行确认 C 的结构未变、编号仍唯一。只有「仅统计」不含原文。"));
+    set("preview-title",tx("Preview patch steps · first 8, shortened","预览补丁步骤 · 前 8 步，长内容会截断"));
+    paintPreview();
+  }
+  function draw() {
+    if (!plan) return;
+    const s=plan.stats;
+    const blocked=s.conflict+s.missing+s.parent;
+    const count=(n,noun)=>n+" "+noun+(n===1?"":"s");
+    set("recap",tx(count(s.records,"record")+" · "+count(s.fields,"field")+" · "+
+                   count(s.wrongRecord,"wrong target")+" · "+s.sameOldValue+" would pass the old value check",
+                   s.records+" 条记录 · "+s.fields+" 处改动 · "+s.wrongRecord+" 处原位置指向别的编号 · 其中 "+s.sameOldValue+" 处旧值仍相同"));
+    $("read-three").hidden=false;
+    $("group-filters").hidden=s.fields<2;
+    set("breakdown",tx(s.ready+" ready · "+s.already+" already applied · "+count(blocked,"conflict"),
+                       s.ready+" 处可更新 · "+s.already+" 处已是新值 · "+blocked+" 处冲突"));
+    drawRow();
+    exportsPanel();
+  }
+
+  function downloadThree(name) {
+    if (!current() || !plan || (name!=="summary" && (plan.stats.blocked || !plan.stats.ready))) return;
+    try {
+      const data=name==="summary"?plan.stats : name==="copy"?plan.merged() :
+        plan.operations({scope, reverse:name==="undo"});
+      const href=URL.createObjectURL(new Blob([JSON.stringify(data)+"\n"],{type:"application/json"}));
+      const link=make("a");
+      link.href=href;link.download="replay-"+name+".json";link.click();
+      setTimeout(()=>URL.revokeObjectURL(href),8000);
+      saveError=null;warn(error);
+    } catch(e) {saveError=e;warn(e);}
+  }
+
+  function translate() {
+    for(const label of document.querySelectorAll("[data-r]"))label.textContent=t(label.dataset.r);
+    for(const key of sides)set("open-three-"+key,tx("Open ","打开 ")+key.toUpperCase());
+    navigation();
+    scenario();openEditor(expanded);
+    if (plan) draw();
+    else set("recap", error?"":waiting.size?tx("Reading files…","读取中…"):
+      tx("Check on C to refresh the result.","点击「在 C 中核对」查看新结果。"));
+    warn(saveError || error);
+  }
+  function navigation() {
+    const trip=current();
+    set("try-c",trip?tx("Back to two files","返回两份对比"):tx("Check a newer file","在新版上核对改动"));
+    $("try-c").classList.toggle("primary",!trip);
+    $("try-c").setAttribute("aria-expanded",String(trip));
+    for (const id of ["stops","example"]) $(id).hidden=trip;
+    for (const id of ["drift-demo","collision-demo","clear-three"]) $(id).hidden=!trip;
+  }
+  function show(name) {
+    if (pending.size) {
+      $("status").focus();
+      return;
+    }
+    $("two-docs").hidden=true;
+    $("rehearsal").hidden=false;
+    if (name) showSample(name);
+    else if (!loaded) {
+      if (sample) showSample("drift");
+      else {
+        clear();
+        input("a").value=$("before").value;
+        input("b").value=$("after").value;
+        $("root-three").value=keyed ? $("array").value : "";
+        $("key-three").value=keyed ? $("key").value : "/id";
+      }
+    }
+    loaded=true;
+    translate();
+  }
+  function close() {
+    if (!current()) return;
+    if (waiting.size) {cancel();invalidate();}
+    $("two-docs").hidden=false;
+    $("rehearsal").hidden=true;
+    navigation();
+  }
+
+  for (const key of sides) {
+    const field=make("div","doc"), title=make("div","line");
+    const name=make("label"), textarea=make("textarea"), id=key.toUpperCase();
+    const badge=make("span","side "+key,id), label=make("span");
+    label.dataset.r=key;
+    name.htmlFor=textarea.id="file-"+key;
+    name.append(badge,label);
+    textarea.wrap="off"; textarea.spellcheck=false;
+    textarea.setAttribute("autocapitalize","off");textarea.autocomplete="off";
+    textarea.placeholder="{}";
+    const picker=make("input");
+    picker.type="file";picker.accept=".json,application/json";picker.hidden=true;
+    picker.id="pick-three-"+key;picker.setAttribute("aria-label",id);
+    const button=make("button");button.id="open-three-"+key;button.onclick=()=>picker.click();
+    picker.onchange=()=>{const files=Array.from(picker.files);picker.value="";file(key,files);};
+    textarea.ondragover=e=>{e.preventDefault();textarea.classList.add("over");};
+    textarea.ondragleave=()=>textarea.classList.remove("over");
+    textarea.ondrop=e=>{
+      e.preventDefault();textarea.classList.remove("over");
+      file(key,Array.from(e.dataTransfer.files));
+    };
+    textarea.oninput=()=>{tickets[key]++;waiting.delete(key);markEdit();};
+    title.append(name,button,picker); field.append(title,textarea); $("input-row").append(field);
+  }
+  for(const id of ["key-three","root-three"]) {
+    $(id).oninput=markEdit;
+    $(id).onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)check();};
+  }
+  $("try-c").onclick=()=>{if (current())close();else show();};
+  // Clear stale copies, previews and pending reads immediately when the
+  // original pair changes. Avoid retaining a second snapshot just to compare it.
+  pairChanged=()=>{
+    if (loaded) { clear(); loaded=false; }
+  };
+  $("drift-demo").onclick=()=>showSample("drift");
+  $("collision-demo").onclick=()=>showSample("collision");
+  $("open-three").onclick=()=>openEditor(!expanded);
+  $("clear-three").onclick=()=>{clear();input("a").focus();};
+  $("rehearse").onclick=check;
+  for(const group of ["all","wrong","blocked"]) $(group+"-three").onclick=()=>choose(group);
+  $("step-prev").onclick=()=>{if(pageIndex>0){pageIndex--;drawRow();}};
+  $("step-next").onclick=()=>{if(pageIndex+1<visible.length){pageIndex++;drawRow();}};
+  for(const [id,choice] of [["whole","document"],["fields","fields"]]) {
+    $("check-"+id).onclick=()=>{scope=choice;saveError=null;warn(null);exportsPanel();};
+  }
+  details.ontoggle=paintPreview;
+  $("save-summary").onclick=()=>downloadThree("summary");
+  $("save-replay").onclick=()=>downloadThree("patch");
+  $("save-reverse").onclick=()=>downloadThree("undo");
+  $("save-copy").onclick=()=>downloadThree("copy");
+  const preset=location.hash.match(/^#(drift|collision)(?:-(en|zh))?$/);
+  if (preset) show(preset[1]);
+  else translate();
+  return {close,translate};
+})();
 </script>
 </body>
 </html>
