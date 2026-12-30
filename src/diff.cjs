@@ -297,6 +297,7 @@ const Diff = (() => {
     return {rows, stats, before, after, operations};
   }
 
-  return {MAX_INPUT, parseDoc, changes, patch, plan};
+  return {MAX_INPUT, parseDoc, changes, patch, plan,
+          pointer: {parts, token, isRecord, keysOf, fail, budget}};
 })();
 if (typeof module === "object" && module.exports) module.exports = Diff;

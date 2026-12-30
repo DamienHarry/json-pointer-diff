@@ -11,7 +11,11 @@ function apply(value,ops) {
   let doc=clone(value);
   for (const op of clone(ops)) {
     if (op.op==="test") {
-      assert.equal(op.path,"");assert.deepEqual(doc,op.value);continue;
+      const address = op.path === "" ? [] :
+        op.path.slice(1).split("/").map(k => k.replace(/~1/g,"/").replace(/~0/g,"~"));
+      const found = address.reduce((v,k) => {assert.ok(Object.hasOwn(v,k)); return v[k];}, doc);
+      assert.deepEqual(found,op.value);
+      continue;
     }
     if (op.op==="move") {
       const parts=op.from.slice(1).split("/").map(x=>x.replace(/~1/g,"/").replace(/~0/g,"~"));
@@ -301,8 +305,188 @@ test("single file app is in sync with its sources and parses offline",()=>{
   const vm=require("node:vm");
   const html=fs.readFileSync(path.join(__dirname,"index.html"),"utf8");
   const script=html.split("<script>")[1].split("</script>")[0];
-  assert.ok(script.includes(fs.readFileSync(path.join(__dirname,"src/diff.cjs"),"utf8").trim()));
+  for (const file of ["src/diff.cjs","src/replay.cjs"]) {
+    assert.ok(script.includes(fs.readFileSync(path.join(__dirname,file),"utf8").trim()));
+  }
   new vm.Script(script);
   const run=spawnSync(process.execPath,["build.cjs","--check"],{cwd:__dirname,encoding:"utf8"});
   assert.equal(run.status,0,run.stderr);
+});
+
+const {inspect} = require("./src/replay.cjs");
+const trip = () => ["before","edit","current","collision"].map(key => clone(require("./examples/"+key+".json")));
+const stops = {array:"/stops"};
+function checked(result, current, wanted) {
+  assert.equal(result.stats.blocked,false);
+  assert.deepEqual(result.merged(), wanted);
+  for (const scope of ["document","fields"]) {
+    const patch = result.operations({scope}), undo = result.operations({scope,reverse:true});
+    for (const ops of [patch,undo]) {
+      const first = ops.findIndex(op => op.op !== "test");
+      if (ops.length) assert.ok(first > 0 && !ops.slice(first).some(op=>op.op==="test"));
+      const guards = ops.filter(op=>op.op==="test").map(op=>op.path);
+      assert.equal(guards.length, new Set(guards).size);
+    }
+    assert.deepEqual(apply(current,patch), wanted);
+    assert.deepEqual(apply(wanted,undo), current);
+  }
+}
+
+test("the old value check passes on PARK, the keyed edit belongs to HILL", () => {
+  const [a,b,c] = trip();
+  const old = plan(a,b,stops).operations();
+  assert.deepEqual(old,[{op:"replace",path:"/stops/2/bay",value:5}]);
+  const wrong = apply(c,[{op:"test",path:"/stops/2/bay",value:3},...old]);
+  assert.deepEqual(wrong.stops.find(s=>s.bay===5).id,"PARK");
+  assert.throws(()=>apply(c,plan(a,b,stops).operations(false,true)));
+  const result = inspect(a,b,c,stops);
+  assert.deepEqual(result.stats,{format:"json-pointer-replay/1",fields:1,records:1,
+    wrongRecord:1,noRecord:0,sameOldValue:1,ready:1,already:0,conflict:0,missing:0,parent:0,blocked:false});
+  assert.equal(result.rows[0].oldValuePass,true);
+  const expected = clone(c);
+  expected.stops[0].bay = 5;
+  checked(result,c,expected);
+  assert.equal(result.merged().stops[0].time,"08:03");
+  assert.deepEqual(result.operations({scope:"fields"}),[
+    {op:"test",path:"/stops/0/id",value:"HILL"},
+    {op:"test",path:"/stops/0/bay",value:3},
+    {op:"replace",path:"/stops/0/bay",value:5}
+  ]);
+  assert.throws(()=>apply(a,result.operations({scope:"fields"})));
+  assert.throws(()=>result.operations({scope:"none"}));
+  assert.equal(c.stops[0].bay,3);
+  const again=inspect(a,b,expected,stops);
+  assert.equal(again.stats.already,1);
+  assert.deepEqual(again.operations(),[]);
+  checked(again,expected,expected);
+});
+
+test("one conflict blocks all three exports, even for other ready records", () => {
+  const [a,b,,c] = trip();
+  b.stops[0].time="08:11";
+  const x=inspect(a,b,c,stops);
+  assert.equal(x.stats.ready,1);
+  assert.equal(x.stats.conflict,1);
+  assert.equal(x.stats.blocked,true);
+  assert.throws(()=>x.merged(),/conflicts/);
+  for (const scope of ["document","fields"])
+    for (const reverse of [false,true]) assert.throws(()=>x.operations({scope,reverse}),/conflicts/);
+  c.stops.shift();
+  const gone=inspect(a,b,c,stops);
+  assert.equal(gone.stats.missing,1);
+  assert.equal(gone.rows.find(row=>row.id==="HILL").path,null);
+  assert.equal(inspect(a,b,{stops:[]},stops).stats.noRecord,2);
+});
+
+test("new names guard a parent once, including a missing name versus null",()=>{
+  const a=[{id:9,m:{x:1},other:1}], b=[{id:9,m:{p:null,q:7,x:2},other:1}];
+  const c=[{id:9,m:{x:1,y:2},other:8}];
+  const r=inspect(a,b,c);
+  const p=r.operations({scope:"fields"});
+  assert.deepEqual(p.slice(0,2),[
+    {op:"test",path:"/0/id",value:9},{op:"test",path:"/0/m",value:{x:1,y:2}}
+  ]);
+  assert.equal(p.length,5);
+  checked(r,c,[{id:9,m:{x:2,y:2,p:null,q:7},other:8}]);
+  assert.throws(()=>apply([{...c[0],m:{...c[0].m,p:4}}],p));
+  assert.equal(apply([{...c[0],other:22}],p)[0].other,22);
+  assert.throws(()=>apply([{...c[0],other:22}],r.operations()));
+  assert.equal(inspect(a,b,[{id:9,m:null}]).stats.parent,3);
+  assert.equal(inspect(a,b,[{id:9,m:{p:null,x:1}}]).stats.already,1);
+  assert.equal(inspect(a,b,[{id:9,m:{p:1,x:1}}]).stats.conflict,1);
+});
+
+test("empty keys, escaped names, typed IDs and properties named after prototypes",()=>{
+  const a=parseDoc('{"a/b":[{"x~":{"":1},"__proto__":null,"constructor":{"":9}},{"x~":{"":"1"}}]}');
+  const b=parseDoc('{"a/b":[{"x~":{"":1},"__proto__":true,"constructor":{}},{"x~":{"":"1"},"~a/b":"ok"}]}');
+  const c=clone(a); c["a/b"].reverse();
+  const opts={array:"/a~1b",key:"/x~0/"};
+  const x=inspect(a,b,c,opts);
+  assert.equal(x.stats.wrongRecord,3);
+  assert.equal(x.stats.ready,3);
+  assert.ok(x.rows.some(row=>row.path==="/a~1b/0/~0a~1b"));
+  const expected=clone(b);expected["a/b"].reverse();
+  checked(x,c,expected);
+  assert.equal(Object.getPrototypeOf(x.merged()["a/b"][1]), Object.prototype);
+  assert.throws(()=>inspect(a,b,{"a/b":[c["a/b"][0],c["a/b"][0]]},opts),/Duplicate/);
+});
+
+test("changing a nested array compares its entire prior value, preserving object equality",()=>{
+  const a=[{id:"i",value:[{x:1,y:2},null]}], b=[{id:"i",value:[{x:7,y:2},null]}];
+  const c=[{id:"i",value:[{y:2,x:1},null]}];
+  const r=inspect(a,b,c);
+  assert.equal(r.rows[0].path,"/0/value");
+  checked(r,c,b);
+  c[0].value.reverse();
+  assert.equal(inspect(a,b,c).stats.conflict,1);
+  c[0].value=b[0].value;
+  assert.equal(inspect(a,b,c).stats.already,1);
+});
+
+test("a scoped test includes already applied fields and collapses repeated ID checks",()=>{
+  const a=[{id:"x",a:null,b:2,c:3}], b=[{id:"x",a:4,b:7}], c=[{id:"x",a:4,b:2,c:3}];
+  const r=inspect(a,b,c);
+  assert.equal(r.stats.already,1);
+  checked(r,c,b);
+  assert.throws(()=>apply(a,r.operations({scope:"fields"})));
+  const undo=r.operations({scope:"fields",reverse:true});
+  assert.equal(undo.filter(op=>op.op==="test").length,1);
+  assert.equal(undo[0].path,"/0");
+});
+
+test("reject a changed selection, nested positional selectors and edits outside the array",()=>{
+  const [a,b,c] = trip();
+  assert.throws(()=>inspect(a,{...b,tag:"X"},c,stops),/outside/);
+  assert.throws(()=>inspect(a,require("./examples/after.json"),c,stops),/same IDs/);
+  assert.throws(()=>inspect([a],[b],[c],{array:"/0/stops"}),/object properties/);
+  assert.throws(()=>inspect([{n:[3]}],[{n:[3]}],[{n:[3]}],{key:"/n/0"}),/object properties/);
+  assert.throws(()=>inspect([],[],[],{key:""}),/Specify/);
+  assert.throws(()=>inspect(a,b,{stops:[{id:null}]},stops),/nonblank/);
+  assert.throws(()=>inspect(a,b,{stops:[{id:1},{id:1}]},stops),/Duplicate/);
+  assert.throws(()=>inspect(a,b,c,{array:"/stops~9"}),/Pointer/);
+});
+
+test("CLI summary has counts only, scoped undo preserves C and no partial patch on conflict",()=>{
+  const [,,c]=trip();
+  function run(extra, status=0) {
+    const out=spawnSync(process.execPath,["jptr.cjs","examples/before.json","examples/edit.json",
+      "--array","/stops",...extra],{cwd:__dirname,encoding:"utf8",timeout:10000});
+    assert.equal(out.status,status,out.stderr);
+    assert.doesNotMatch(out.stderr,/HILL|08:03|PARK|\/stops/);
+    return out.stdout;
+  }
+  const current=["--onto","examples/current.json"];
+  const bad=["--onto","examples/collision.json"];
+  const clean=run(current);
+  assert.doesNotMatch(clean,/HILL|08:03|PARK|\/stops/);
+  assert.equal(JSON.parse(clean).sameOldValue,1);
+  const merged=JSON.parse(run([...current,"--format","merged"]));
+  for (const scope of ["fields","document"]) {
+    const p=JSON.parse(run([...current,"--format","patch","--scope",scope]));
+    assert.deepEqual(apply(c,p),merged);
+    const u=JSON.parse(run([...current,"--format","undo","--scope",scope]));
+    assert.deepEqual(apply(merged,u),c);
+  }
+  assert.equal(JSON.parse(run(bad,1)).conflict,1);
+  for (const f of ["patch","undo","merged"]) assert.equal(run([...bad,"--format",f],1),"");
+  for (const wrong of [["--scope","fields"],[...current,"--guard"],[...current,"--format","changes"],
+                       [...current,"--scope","fields"],[...current,"--check","content"],[...current,"--format","patch","--scope","none"],
+                       [...current,...current],["--onto","does-not-exist.json"]])
+    assert.equal(run(wrong,2),"");
+});
+
+test("50,000 records, reordered current data, one test per ID and no change to independent data",()=>{
+  const a=Array.from({length:50000},(_,id)=>({id,x:0}));
+  const b=a.map(({id})=>({id,x:1}));
+  const c=a.slice().reverse().map(x=>({...x,note:"C"}));
+  const result=inspect(a,b,c);
+  assert.equal(result.stats.wrongRecord,50000);
+  assert.equal(result.stats.sameOldValue,50000);
+  const ops=result.operations({scope:"fields"});
+  assert.equal(ops.length,150000);
+  assert.equal(ops[0].path,"/49999/id");
+  assert.equal(ops.at(-1).path,"/0/x");
+  const merged=result.merged();
+  assert.ok(merged.every((row,i)=>row.id===49999-i && row.note==="C" && row.x===1));
+  assert.ok(c.every(row=>row.x===0));
 });

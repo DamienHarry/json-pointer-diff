@@ -7,6 +7,7 @@ const html = read("src/index.in.html");
 const examples = ["before","after"].map(key => read("examples/" + key + ".json").trim());
 const inline = [
   read("src/diff.cjs"),
+  read("src/replay.cjs"),
   "const STOPS = " + JSON.stringify(examples).replace(/</g,"\\u003c") + ";",
   read("src/app.js")
 ].join("\n");

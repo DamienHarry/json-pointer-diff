@@ -6,6 +6,7 @@ const {MAX_INPUT, parseDoc, plan} = require("./src/diff.cjs");
 const usage = `Usage
   node jptr.cjs A.json B.json [--array /items --key /id] [options]
   node jptr.cjs A.json B.json --root --key /sku --format undo
+  node jptr.cjs A.json B.json --onto C.json --array /items [--scope fields --format patch]
 
 By default compare arrays by position and print an RFC 6902 patch.
   --array POINTER   Match one object array by key at this exact JSON Pointer.
@@ -15,6 +16,15 @@ By default compare arrays by position and print an RFC 6902 patch.
   --guard           Start a patch or undo with a full-document "test".
   --check CONDITION Exit 1 on any difference (any) or non-move edits (content).
   --help            Show this help.
+
+Rehearse A → B field edits on a newer C by identity. A and B must have
+the same records in the same order. C may have new, missing or moved IDs.
+  --onto FILE       Requires --array or --root. Exits 1 on any conflict.
+  --format FORMAT   summary (default), patch, undo, merged
+  --scope SCOPE     document (default, embeds the whole starting document)
+                    or fields (ID and old fields, parents for missing names).
+Patch and undo always start with tests when there are writes. On conflict,
+only summary prints JSON. No input file is changed.
 
 Exit 2 for invalid inputs. Only summary excludes paths, keys and values.
 Files must be UTF-8, max 4 MiB each. Use -- before filenames beginning with -.
@@ -27,7 +37,7 @@ function parseArgs(args) {
     const part = args[i];
     if (positional || !part.startsWith("-")) { files.push(part); continue; }
     if (part === "--") { positional = true; continue; }
-    if (!flags.has(part) && !["--array","--key","--format","--check"].includes(part))
+    if (!flags.has(part) && !["--array","--key","--format","--check","--onto","--scope"].includes(part))
       throw Error("Unknown option. See --help.");
     const name = part.slice(2);
     if (Object.hasOwn(opts, name)) throw Error("Use each option once.");
@@ -41,6 +51,17 @@ function parseArgs(args) {
   if (opts.root && opts.array !== undefined) throw Error("Choose --array or --root.");
   if (opts.root) opts.array = "";
   if (opts.key !== undefined && opts.array === undefined) throw Error("Provide --array or --root with --key.");
+  if (opts.onto !== undefined) {
+    if (!opts.onto || opts.array === undefined) throw Error("Use --onto C.json with --array or --root.");
+    if (opts.check !== undefined || opts.guard) throw Error("Omit --check and --guard with --onto.");
+    opts.format ??= "summary";
+    if (!["summary","patch","undo","merged"].includes(opts.format))
+      throw Error("Use summary, patch, undo or merged with --onto.");
+    if (opts.scope !== undefined && (!["document","fields"].includes(opts.scope) ||
+        !["patch","undo"].includes(opts.format))) throw Error("Use --scope document or fields with patch or undo.");
+    return {files, opts};
+  }
+  if (opts.scope !== undefined) throw Error("Use --scope only with --onto.");
   if (opts.format === undefined) opts.format = "patch";
   if (!["patch", "undo", "changes", "summary"].includes(opts.format))
     throw Error("Format must be patch, undo, changes or summary.");
@@ -66,7 +87,22 @@ function read(file, side) {
 function main(args) {
   if (args.length === 1 && args[0] === "--help") { process.stdout.write(usage); return; }
   const {files, opts} = parseArgs(args);
-  const result = plan(read(files[0], "A"), read(files[1], "B"), opts);
+  const left = read(files[0], "A"), right = read(files[1], "B");
+  if (opts.onto !== undefined) {
+    const replay = require("./src/replay.cjs").inspect(left, right, read(opts.onto, "C"), opts);
+    if (replay.stats.blocked) {
+      process.exitCode = 1;
+      if (opts.format !== "summary") {
+        process.stderr.write("Conflicts. No output written. Use --format summary to review counts.\n");
+        return;
+      }
+    }
+    const data = opts.format === "summary" ? replay.stats : opts.format === "merged" ? replay.merged() :
+      replay.operations({scope:opts.scope, reverse:opts.format === "undo"});
+    process.stdout.write(JSON.stringify(data) + "\n");
+    return;
+  }
+  const result = plan(left, right, opts);
   const data = opts.format === "summary" ? result.stats :
     opts.format === "changes" ? result.rows : result.operations(opts.format === "undo", !!opts.guard);
   // Compact output keeps deeply nested patches proportional to their input.
