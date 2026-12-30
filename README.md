@@ -1,12 +1,54 @@
 # JSON Pointer Diff
 
-**Did a record move, or did its values change?** Compare two JSON files locally, follow an object by its ID and export a forward or undo patch.
+**Your JSON Patch passes its test. Which record will it change?** Compare two files by ID, then check your edit against a newer copy. Runs offline in a single HTML file or in Node.js.
 
-[Try the route example](https://damienharry.github.io/json-pointer-diff/#stops) · [简体中文](README.zh-CN.md) · [Single HTML file](index.html) · [CLI](#use-the-cli)
+[Try the wrong-record example](https://damienharry.github.io/json-pointer-diff/#drift-en) · [Compare two files](https://damienharry.github.io/json-pointer-diff/#stops-en) · [Offline HTML](index.html) · [CLI](#use-the-cli) · [简体中文](README.zh-CN.md)
 
-[![A route diff. HILL moves from A[2] to B[0]. Its bay and time also change.](docs/route.png)](https://damienharry.github.io/json-pointer-diff/#stops)
+[![The proposed change moves HILL from bay 3 to 5. The same index now holds PARK, also at bay 3. Follow HILL to its new index before changing the bay.](docs/drift.png)](https://damienharry.github.io/json-pointer-diff/#drift-en)
 
-## From 12 differences to 5 operations
+## The old value still matches
+
+You move **HILL** from bay 3 to 5 in a timetable. While you edit, someone reorders the stops. Your patch checks that `/stops/2/bay` is still 3. It is. That stop is now **PARK**.
+
+| File | Index 0 | Index 2 |
+| --- | --- | --- |
+| [A · original](examples/before.json) | PIER · 2 | HILL · 3 at 08:26 |
+| [B · your edit](examples/edit.json) | PIER · 2 | HILL · **5** at 08:26 |
+| [C · current](examples/current.json) | HILL · 3 at **08:03** | PARK · 3 |
+| [Updated copy of C](examples/merged.json) | HILL · **5** at **08:03** | PARK · 3 |
+
+[Open the example](https://damienharry.github.io/json-pointer-diff/#drift-en) and select **IDs and fields**. The [patch for C](examples/replay.json) checks the ID and the old bay before writing. Its [undo](examples/reverse.json) restores the previous bay. Both leave the new time alone.
+
+```json
+[
+  {"op":"test", "path":"/stops/0/id", "value":"HILL"},
+  {"op":"test", "path":"/stops/0/bay", "value":3},
+  {"op":"replace", "path":"/stops/0/bay", "value":5}
+]
+```
+
+[What if HILL has already moved to bay 6?](https://damienharry.github.io/json-pointer-diff/#collision-en) Both edits touch the same field. The tool shows the conflict and withholds the entire patch, undo and updated copy.
+
+### Bring your edits to a newer file
+
+Select **Check a newer file**. If you already entered your own A and B, their values are copied across. Open C or paste it under **View inputs**. For a fresh start, choose **Clear three inputs**. Enter the array path and the relative ID path, then select **Check on C**.
+
+```sh
+node jptr.cjs examples/before.json examples/edit.json --array /stops --onto examples/current.json
+node jptr.cjs examples/before.json examples/edit.json --array /stops --onto examples/current.json --format patch --scope fields
+node jptr.cjs examples/before.json examples/edit.json --array /stops --onto examples/collision.json
+```
+
+- With `--onto` the default is a counts-only summary. A conflict, a missing record with edits or a missing parent returns exit 1. In that case, `--format patch`, `undo` and `merged` write nothing to stdout. Invalid inputs return 2. No command changes the input files.
+- A and B must have the same IDs in the same order and match outside the selected array. C can add, remove or reorder records. Array and ID paths must follow object properties. Use `--root` for a top-level array. Nested arrays are compared as whole values.
+- Edits already in C are skipped. By default each nonempty patch starts by testing the **entire starting document**. This embeds all its data. With `--scope fields`, check the affected IDs and old values instead. A new property requires testing the parent object, including siblings, since JSON Patch has no test for absence. This narrower check assumes the same container types and unique IDs. Re-run the comparison if those can change.
+- Use a patch engine that honors `test`, stops on failure and applies the steps as a unit. Keep the full-document default when unsure. Review all exports other than counts for private data.
+
+## Compare two files by ID
+
+[![A route diff. HILL moves from A[2] to B[0]. Its bay and time also change.](docs/route.png)](https://damienharry.github.io/json-pointer-diff/#stops-en)
+
+### From 12 differences to 5 operations
 
 Compare the [old timetable](examples/before.json) with the [new one](examples/after.json). Select **By index** and three stops appear to have changed their IDs. Return to **By key** with `/stops` and `/id`.
 
@@ -34,7 +76,7 @@ Key matching applies to **one explicit array**. The path must exist on both side
 
 ## Use the CLI
 
-Node.js 22 or 24, no installation step. Run these in a checkout of the repository.
+Node.js 22 or 24, no installation step. For a two-file comparison, run these in a checkout of the repository. See [three-file replay](#bring-your-edits-to-a-newer-file) for `--onto`.
 
 ```sh
 node jptr.cjs examples/before.json examples/after.json --array /stops --key /id
@@ -66,8 +108,8 @@ This minimizes the **number of moves among shared keys**. There may be several v
 - UTF-8 files up to 4 MiB each. Up to 4,194,304 UTF-16 code units per input, nesting depth 160, selected array length 100,000 per side, 100,000 changes and 6 million combined path characters. User-specified pointers are limited to 4,096 code units.
 - Repeated object names, non-finite numbers, unsafe integers and decimal tokens that change value when written back are rejected. Quote high-precision IDs. Whitespace and number spelling are outside the comparison.
 - Run `node --test test.cjs`. Tests cover 2,000 arbitrary pairs, all 5,040 orders of seven keys, 1,500 mixed edits and a 50,000-key reversal. Run `node build.cjs` after changing `src/` or the timetable. Verify with `node build.cjs --check`.
-- For an optional UI check, install Python Playwright with its Chromium engine and run `python browser_test.py`. Set `TEST_ENGINE` to `firefox` or `webkit` for another engine. Tests serve local HTML from memory and refuse other requests.
+- For an optional UI check, install Python Playwright with its Chromium engine and run `python browser_test.py` and `python browser_replay.py`. Set `TEST_ENGINE` to `firefox` or `webkit` for another engine. Tests serve local HTML from memory and refuse other requests.
 
-Found an edge case? Share a minimal **synthetic** pair, selected paths and expected result. Keep private documents out of issues.
+Found an edge case? Share a minimal **synthetic** pair or triple, selected paths and expected result. Keep private documents out of issues.
 
 [MIT license](LICENSE)

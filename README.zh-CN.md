@@ -1,12 +1,54 @@
 # JSON Pointer Diff
 
-**究竟是记录换了位置，还是数据改了？** 在本机对比两份 JSON，按编号追踪同一条记录，导出正向补丁、撤销补丁或只含统计的报告。
+**补丁里的旧值校验通过了，改的还是那条记录吗？** 按编号对比两份 JSON，再把改动放到第三份文件上核对。单文件网页和 Node.js 命令行都能离线使用。
 
-[试用站点调序](https://damienharry.github.io/json-pointer-diff/#stops) · [English](README.md) · [单文件离线版](index.html) · [命令行](#cli)
+[试试改错站台的例子](https://damienharry.github.io/json-pointer-diff/#drift-zh) · [两份文件对比](https://damienharry.github.io/json-pointer-diff/#stops-zh) · [单文件离线版](index.html) · [命令行](#cli) · [English](README.md)
 
-[![HILL 从 A 数组的第 3 站移到 B 数组的第 1 站，站台和时间也有变化。](docs/route-zh.png)](https://damienharry.github.io/json-pointer-diff/#stops)
+[![计划把 HILL 的站台从 3 改到 5，原来的位置却已经是 PARK，也用 3 号站台。按编号追踪 HILL 后再动手。](docs/drift-zh.png)](https://damienharry.github.io/json-pointer-diff/#drift-zh)
 
-## 为什么 12 处差异只需 5 步
+## 旧值相同，站点已经换了
+
+你在时刻表里把 **HILL** 从 3 号站台改到 5 号。与此同时，同事调整了站点顺序。原路径 `/stops/2/bay` 的值依然是 3，但这里已经是 **PARK**。
+
+| 文件 | 下标 0 | 下标 2 |
+| --- | --- | --- |
+| [A · 原文件](examples/before.json) | PIER · 2 号 | HILL · 3 号，08:26 |
+| [B · 计划修改](examples/edit.json) | PIER · 2 号 | HILL · **5 号**，08:26 |
+| [C · 现有文件](examples/current.json) | HILL · 3 号，**08:03** | PARK · 3 号 |
+| [C 的修改后副本](examples/merged.json) | HILL · **5 号**，**08:03** | PARK · 3 号 |
+
+[打开示例](https://damienharry.github.io/json-pointer-diff/#drift-zh)，选择「校验编号和字段」。[正向补丁](examples/replay.json)先在新位置核对编号和站台，再改到 5 号。[撤销补丁](examples/reverse.json)可以恢复到 3 号。两者都保留新的到站时间。
+
+```json
+[
+  {"op":"test", "path":"/stops/0/id", "value":"HILL"},
+  {"op":"test", "path":"/stops/0/bay", "value":3},
+  {"op":"replace", "path":"/stops/0/bay", "value":5}
+]
+```
+
+[如果同事已经把 HILL 调到了 6 号呢？](https://damienharry.github.io/json-pointer-diff/#collision-zh) 两份改动都涉及同一个字段。工具会指出冲突，停止整份正向补丁、撤销补丁和副本的导出。
+
+### 在新版上核对改动
+
+点「在新版上核对改动」，会复制你已输入的 A 和 B。可在「查看输入」中打开或粘贴 C，也可以「清空三份输入」后重新开始。填好数组路径和记录内的编号路径，点击「在 C 中核对」。
+
+```sh
+node jptr.cjs examples/before.json examples/edit.json --array /stops --onto examples/current.json
+node jptr.cjs examples/before.json examples/edit.json --array /stops --onto examples/current.json --format patch --scope fields
+node jptr.cjs examples/before.json examples/edit.json --array /stops --onto examples/collision.json
+```
+
+- 加 `--onto` 时默认仅输出统计。遇到冲突、待改记录缺失或上层对象缺失时返回 1，此时 `--format patch`、`undo` 和 `merged` 均不输出内容。参数或输入无效时返回 2。工具不会改写输入文件。
+- A、B 的记录编号和顺序须一致，并且只能修改所选数组内的记录。C 允许增删和调序。数组与编号路径只能经过对象属性，根数组用 `--root`。记录内的子数组按整个字段核对。
+- C 中已生效的改动会跳过。每份有写操作的补丁默认先校验整份起始文件，会携带全部数据。用 `--scope fields` 时，校验涉及的编号和原值。由于 JSON Patch 没有判断某属性不存在的操作，新增属性须校验包含其他字段的上层对象。此模式假定容器类型不变、编号仍然唯一。条件有变请重新对比。
+- 请使用遵守 `test`、失败即停止且能整体提交更新的补丁工具。拿不准时保留整份文件校验。除统计外，其他导出都可能含私人数据。
+
+## 按编号对比两份文件
+
+[![HILL 从 A 数组的第 3 站移到 B 数组的第 1 站，站台和时间也有变化。](docs/route-zh.png)](https://damienharry.github.io/json-pointer-diff/#stops-zh)
+
+### 为什么 12 处差异只需 5 步
 
 拿[旧时刻表](examples/before.json)和[新时刻表](examples/after.json)试试。点「按位置」，会看到 12 处差异，乍看有好几个站点换了编号。切回「按编号」，数组路径填 `/stops`，编号填 `/id`。
 
@@ -66,8 +108,8 @@ node jptr.cjs examples/before.json examples/after.json --array /stops --format s
 - UTF-8 文件每份最大 4 MiB。每侧最多 4,194,304 个 UTF-16 单元、160 层嵌套。按编号匹配时每侧最多 10 万条记录。差异最多 10 万处，路径长度合计最多 600 万。手工指定的指针最多 4,096 个 UTF-16 单元。
 - 拒绝重复属性、非有限数字、不安全整数和写回后数值改变的小数。高精度编号请用字符串。忽略空白与数字书写格式。
 - 运行 `node --test test.cjs`。测试包括 2,000 组常规输入、7 个编号的 5,040 种排列、1,500 组混合变化和 5 万条记录倒序。修改 `src/` 或时刻表示例后运行 `node build.cjs`，用 `node build.cjs --check` 核对单文件版。
-- 可选的界面测试需要 Python Playwright 及其 Chromium 引擎。运行 `python browser_test.py`，或把 `TEST_ENGINE` 设为 `firefox` 或 `webkit`。测试从内存提供页面，拒绝其他请求。
+- 可选的界面测试需要 Python Playwright 及其 Chromium 引擎。运行 `python browser_test.py` 和 `python browser_replay.py`，或把 `TEST_ENGINE` 设为 `firefox` 或 `webkit`。测试从内存提供页面，拒绝其他请求。
 
-反馈问题时，附上一对最小的虚构数据、所选路径和预期结果即可，请勿附真实私人文件。
+反馈问题时，附上两份或三份最小的虚构数据、所选路径和预期结果即可，请勿附真实私人文件。
 
 [MIT 许可证](LICENSE)

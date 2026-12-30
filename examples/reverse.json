@@ -1,0 +1,1 @@
+[{"op":"test","path":"/stops/0/id","value":"HILL"},{"op":"test","path":"/stops/0/bay","value":5},{"op":"replace","path":"/stops/0/bay","value":3}]

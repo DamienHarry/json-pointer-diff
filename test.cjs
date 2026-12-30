@@ -466,6 +466,11 @@ test("CLI summary has counts only, scoped undo preserves C and no partial patch 
     assert.deepEqual(apply(c,p),merged);
     const u=JSON.parse(run([...current,"--format","undo","--scope",scope]));
     assert.deepEqual(apply(merged,u),c);
+    if (scope==="fields") {
+      assert.deepEqual(p,require("./examples/replay.json"));
+      assert.deepEqual(u,require("./examples/reverse.json"));
+      assert.deepEqual(merged,require("./examples/merged.json"));
+    }
   }
   assert.equal(JSON.parse(run(bad,1)).conflict,1);
   for (const f of ["patch","undo","merged"]) assert.equal(run([...bad,"--format",f],1),"");
